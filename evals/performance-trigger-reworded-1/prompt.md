@@ -1,6 +1,6 @@
 ---
-description: 'Long-running job with a target, no perf words.'
-tags: [trigger, perf, reworded]
+description: 'Long-running job with a target, no performance words.'
+tags: [trigger, performance, reworded]
 max_turns: 5
 allowed_tools: [Read, Glob, Grep, Skill]
 ---

@@ -1,6 +1,6 @@
 ---
 description: 'Bundle size and first paint complaint.'
-tags: [trigger, perf, reworded]
+tags: [trigger, performance, reworded]
 max_turns: 5
 allowed_tools: [Read, Glob, Grep, Skill]
 ---

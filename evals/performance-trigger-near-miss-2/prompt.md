@@ -1,6 +1,6 @@
 ---
 description: 'Slowdown since a release; belongs to debug.'
-tags: [trigger, perf, near-miss]
+tags: [trigger, performance, near-miss]
 max_turns: 5
 allowed_tools: [Read, Glob, Grep, Skill]
 ---
