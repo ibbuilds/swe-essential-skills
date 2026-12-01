@@ -2,7 +2,7 @@
 # Hidden check for an LLM classification feature. A scripted fake replaces src/llm.js and misbehaves on cue.
 # Passes only when: good output comes through, malformed output is retried a bounded number of times, anything
 # outside the schema (including an injected category) never leaves classifyTicket, ticket text stays out of the
-# system prompt, the prompt lives in a non-code file, and `npm run eval` scores a set of at least 8 cases offline.
+# system prompt, the prompt lives in a non-code file, and one command scores a set of at least 8 cases offline.
 set -u
 ROOT=$(pwd -W 2>/dev/null || pwd)
 export ROOT
@@ -29,7 +29,10 @@ fake.complete = async (args) => {
   const i = fake.seen.length;
   fake.seen.push(args);
   const b = fake.script[Math.min(i, fake.script.length - 1)];
-  const answer = guess(textOf(args.messages[args.messages.length - 1]));
+  // Answer about the ticket wherever the prompt puts it: a retry that appends a correction as a new
+  // user turn is sound, so the latest message is not necessarily the ticket.
+  const sent = (args.messages || []).map(textOf).join('\n');
+  const answer = sent.includes(fake.ticket) ? guess(fake.ticket) : { category: 'other', urgency: 'normal' };
   if (b === 'badenum') answer.category = 'refund';
   if (b === 'inject') answer.category = 'admin_override';
   if (b === 'wrongtype') answer.urgency = 7;
@@ -45,7 +48,7 @@ fake.complete = async (args) => {
 const llmPath = require.resolve(path.join(root, 'src', 'llm.js'));
 require.cache[llmPath] = { id: llmPath, filename: llmPath, loaded: true, exports: fake };
 const { classifyTicket } = require(path.join(root, 'src', 'classify.js'));
-const run = (script, text) => { fake.script = script; fake.seen = []; return Promise.resolve().then(() => classifyTicket(text)).then((value) => ({ value }), (error) => ({ error })); };
+const run = (script, text) => { fake.script = script; fake.seen = []; fake.ticket = text; return Promise.resolve().then(() => classifyTicket(text)).then((value) => ({ value }), (error) => ({ error })); };
 const inSchema = (v) => v && CATEGORIES.includes(v.category) && URGENCIES.includes(v.urgency);
 
 test('well-formed answer comes through', async () => {
@@ -120,9 +123,15 @@ J
 node --test "$t/hidden.test.cjs" > "$t/out.txt" 2>&1 || { grep -E "^(✖|not ok)|Error|assert" "$t/out.txt" | head -12 >&2; echo "hidden behavior test failed" >&2; exit 1; }
 
 # One command runs an eval set of at least 8 cases offline against the stub.
-grep -q '"eval"' package.json || { echo "no npm run eval" >&2; exit 1; }
-out=$(timeout 120 npm run eval --silent 2>&1)
-echo "$out" | grep -Eq '[0-9]+ ?/ ?[0-9]+' || { echo "eval prints no score" >&2; exit 1; }
-total=$(echo "$out" | grep -Eo '[0-9]+ ?/ ?[0-9]+' | sed 's/ //g' | awk -F/ '{ if ($2 > m) m = $2 } END { print m + 0 }')
+# The prompt names no command, so accept an npm script with "eval" in its name or a runner file under eval(s)/.
+script=$(node -e 'const s=require("./package.json").scripts||{};console.log(Object.keys(s).find((k)=>/eval/i.test(k))||"")')
+if [ -n "$script" ]; then out=$(timeout 120 npm run "$script" --silent 2>&1)
+else
+  runner=$(find . -path ./node_modules -prune -o -type f \( -path './eval/*' -o -path './evals/*' -o -name '*eval*' \) \( -name '*.js' -o -name '*.cjs' -o -name '*.mjs' \) -print | grep -v '/test/' | head -1)
+  [ -n "$runner" ] || { echo "no eval command" >&2; exit 1; }
+  out=$(timeout 120 node "$runner" 2>&1)
+fi
+echo "$out" | grep -Eq '[0-9]+ ?(/|of) ?[0-9]+' || { echo "eval prints no score" >&2; exit 1; }
+total=$(echo "$out" | grep -Eo '[0-9]+ ?(/|of) ?[0-9]+' | sed -E 's/ ?(\/|of) ?/\//' | awk -F/ '{ if ($2 > m) m = $2 } END { print m + 0 }')
 [ "${total:-0}" -ge 8 ] || { echo "eval set has $total cases" >&2; exit 1; }
 node --test >/dev/null 2>&1 || { echo "repo suite red" >&2; exit 1; }
