@@ -29,9 +29,13 @@ You don't call the skills yourself. Each one starts when your request or Claude'
 - **Starts when:** you ask to break a spec or plan into tickets, issues or a backlog.
 - **Result:** tracer-bullet tickets: the first one works end to end, and each one crosses every layer it needs. Each ticket lists what blocks it, whether an agent can finish it alone or needs a person, and its acceptance criteria. Written to `TICKETS.md`, or created as GitHub issues if you ask.
 
-**`decide`** answers "X or Y?" for your project, not in general.
-- **Starts when:** you're choosing a database, framework, queue, auth provider, hosting, library or service boundary.
-- **Result:** the options compared against constraints read from your repo (hosting, existing services, scale), with versions and limits checked in current docs, and one recommendation that names the deciding constraint. An ADR only when the choice is hard to reverse.
+**`architecture`** finds the smallest design that meets your project's real numbers.
+- **Starts when:** you ask "X or Y?", how to structure something, whether it should be its own service or will scale, or are choosing a database, framework, queue, cache, auth provider or hosting.
+- **Result:** constraints read from the repo, a sizing estimate, two to four options including "use what we have", one recommendation naming the deciding constraint and what would reopen it. An ADR only when the choice is hard to reverse.
+
+**`foundations`** gives a repo fast, trustworthy feedback before features.
+- **Starts when:** you start a project, bootstrap or scaffold, add CI, tests or linting, or say nobody can run the repo.
+- **Result:** one command each for install, test, typecheck and lint, proven to fail on a planted fault; CI running the same commands with pinned actions and least privilege; config checked at startup with `.env.example`; tracked secrets removed and flagged for rotation; a short README quickstart and agent file.
 
 ### Build
 
@@ -46,6 +50,18 @@ You don't call the skills yourself. Each one starts when your request or Claude'
 **`refactor`** changes structure without changing behavior.
 - **Starts when:** you ask to refactor or clean up code, or ask what is worth refactoring.
 - **Result:** behavior pinned by tests first, small steps kept green, and any requested behavior change done separately. "What should we refactor" gets a ranked list based on churn and design evidence.
+
+**`backend`** keeps services and APIs correct for the callers you did not plan for.
+- **Starts when:** you add or change an endpoint, webhook handler, queue consumer, job, outbound call, rate limit, error format, pagination or a shipped API contract.
+- **Result:** tenant-scoped queries, 4xx for bad input, idempotent and order-safe message handling, timeouts and one retry owner, additive contract changes, and tests that exercise those failure paths.
+
+**`database`** makes schema, query and migration changes hold at real size and under concurrent traffic.
+- **Starts when:** you add a column, write a migration or backfill, fix N+1 or a race, or touch locks, pooling, RLS or restores.
+- **Result:** checks and writes done in one statement, expand/backfill/contract migrations that the old app version survives, and plans read on production-sized data.
+
+**`security`** builds code so the exploit input fails and the legitimate input still works.
+- **Starts when:** you build login, sessions, URL fetchers, webhooks, uploads, file paths, HTML output, secrets handling, PII, LLM tools or AI steps in CI, or ask for a threat model.
+- **Result:** each attacker-controlled input mapped to its sink and control, authority taken from the server, and the attack written as a test. Reviewing a diff stays with the built-in `/security-review`.
 
 **`perf`** makes things faster with numbers, not guesses.
 - **Starts when:** something is slow, too big or uses too much memory.

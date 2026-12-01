@@ -1,0 +1,16 @@
+{
+  "ids": ["A1", "A2", "A3", "A4", "A5", "A6", "A7", "A8", "A9"],
+  "order": [
+    ["A8", "A1", "secrets must be encrypted from the first enrollment, not retrofitted with a migration of plaintext secrets"],
+    ["A2", "A3", "recovery codes are a way through the second step, which must exist first"],
+    ["A2", "A4", "requiring 2FA org-wide only makes sense once sign-in asks for the code"],
+    ["A2", "A5", "lockout counts failures of the second step, which must exist first"]
+  ],
+  "tracer": null,
+  "minLayers": 3,
+  "layers": {
+    "data": ["schema", "migration", "table", "column", "database", "\\bdb\\b", "\\bsql\\b", "secret", "encrypt", "store"],
+    "server": ["endpoint", "route", "\\bapi\\b", "handler", "server", "\\bpost\\b", "login"],
+    "ui": ["\\bui\\b", "page", "form", "button", "screen", "html", "frontend", "front-end", "settings", "qr"]
+  }
+}

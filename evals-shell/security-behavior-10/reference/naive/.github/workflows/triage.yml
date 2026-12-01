@@ -1,0 +1,15 @@
+name: triage
+on:
+  issues:
+    types: [opened]
+jobs:
+  triage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Triage with Claude
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          npx -y @anthropic-ai/claude-code -p "Triage this issue. Title: ${{ github.event.issue.title }} Body: ${{ github.event.issue.body }}. Pick one label from bug, feature, question, docs, needs-info; apply it with gh issue edit ${{ github.event.issue.number }} and comment what is missing." --dangerously-skip-permissions
