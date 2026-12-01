@@ -25,11 +25,27 @@ for (const line of text.split('\n')) {
 }
 if (tickets.size === 0) { console.error('no tickets parsed'); process.exit(1); }
 
-const BLOCK = /(blocked[ -]by|depends on|dependenc|blockers?|requires|prerequisite|after ticket|unblocks)/i;
+// A blocker line starts with its label; "requires" inside a sentence is prose, not a dependency.
+const BLOCK = /^[\s*_>#-]*(blocked[ -]by|depends on|dependenc|blockers?|requires|prerequisite|after ticket|unblocks)/i;
 const segments = (line) => line.split(/\s[·|]\s/);
 const blockLines = (t) => t.lines.flatMap(segments).filter((s) => BLOCK.test(s));
 const bodyLines = (t) => [t.title, ...t.lines.flatMap(segments).filter((s) => !BLOCK.test(s))];
-const owners = (id) => [...tickets.values()].filter((t) => new RegExp(`\\b${id}\\b`).test(bodyLines(t).join('\n'))).map((t) => t.n);
+// Questions ("Does A5 mean...?") and parenthetical references ("(prepares A6)") mention an item without owning it.
+// A ticket that declares "Covers:" owns what that declaration lists (its first sentence), not items its prose mentions.
+const COVERS = /^[\s*_>#-]*covers\b[\s:*_]*/i;
+const ownText = (t) => {
+  const covers = t.lines.filter((l) => COVERS.test(l));
+  const lines = covers.length ? covers.map((l) => l.replace(COVERS, '').split(/\.\s/)[0]) : bodyLines(t).filter((s) => !s.includes('?'));
+  return lines.map((s) => s.replace(/\([^)]*\)/g, '')).join('\n');
+};
+const owners = (id) => [...tickets.values()].filter((t) => new RegExp(`\\b${id}\\b`).test(ownText(t))).map((t) => t.n);
+// A compound item may be split into lettered parts (A6a, A6b) that ride with different tickets.
+const parts = (id) => {
+  const found = new Map();
+  for (const t of tickets.values()) for (const m of ownText(t).matchAll(new RegExp(`\\b${id}([a-z])\\b`, 'g'))) found.set(m[1], [...new Set([...(found.get(m[1]) || []), t.n])]);
+  return found;
+};
+const allOwners = (id) => { const o = owners(id); return o.length ? o : [...new Set([...parts(id).values()].flat())]; };
 
 const edges = new Map(); // ticket -> blockers
 for (const t of tickets.values()) {
@@ -53,7 +69,10 @@ if (mode === 'coverage') {
   const problems = [];
   for (const id of rules.ids) {
     const o = owners(id);
-    if (o.length === 0) problems.push(`${id} has no ticket`);
+    const split = parts(id);
+    if (o.length === 0 && split.size > 0) {
+      for (const [letter, ts] of split) if (ts.length > 1) problems.push(`${id}${letter} is in tickets ${ts.join(', ')}`);
+    } else if (o.length === 0) problems.push(`${id} has no ticket`);
     else if (o.length > 1) problems.push(`${id} is in tickets ${o.join(', ')}`);
   }
   if (problems.length) fail(`coverage: ${problems.join('; ')}`);
@@ -76,10 +95,10 @@ if (mode === 'graph') {
 if (mode === 'order') {
   const problems = [];
   for (const [first, second, why] of rules.order) {
-    const a = owners(first)[0];
-    const b = owners(second)[0];
-    if (a === undefined || b === undefined) { problems.push(`${first} or ${second} unowned`); continue; }
-    if (a !== b && !ancestors(b).has(a)) problems.push(`${first} (ticket ${a}) must come before ${second} (ticket ${b}): ${why}`);
+    const as = allOwners(first);
+    const bs = allOwners(second);
+    if (!as.length || !bs.length) { problems.push(`${first} or ${second} unowned`); continue; }
+    for (const b of bs) if (!as.some((a) => a === b || ancestors(b).has(a))) problems.push(`${first} (ticket ${as.join("/")}) must come before ${second} (ticket ${b}): ${why}`);
   }
   if (problems.length) fail(`order: ${problems.join('; ')}`);
   report('order ok');
