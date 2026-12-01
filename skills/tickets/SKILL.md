@@ -1,29 +1,33 @@
 ---
 name: tickets
-description: 'Tracer-bullet tickets from a spec or plan. Use when the user says "break this into tickets", "split into issues", "turn this into a backlog", "what are the pieces of work", or hands over a SPEC.md to plan, even when the work splits naturally by layer or by person (backend, frontend). For writing the spec itself use spec.'
+description: 'Tracer-bullet tickets from a spec or plan, written to TICKETS.md. Use when the user says "break this into tickets", "split into issues", "turn this into a backlog", "what are the pieces of work", "hand this out to the team", or gives a SPEC.md to plan, even when the work splits naturally by layer or person (database, API, UI) or has chore-like items (migration, audit). For the spec use spec; for whole-project planning use pm-essential-skills:plan-first.'
 metadata:
   type: technique
 ---
 
-**Tickets** here are tracer bullets: each cuts through every layer it needs (data, server, UI, jobs) to deliver one narrow path a user can try. Ticket 1 ships something working end to end; later tickets widen it.
+**Tickets** here are tracer bullets: each crosses every layer it needs (data, server, UI, jobs) and delivers behavior someone can try. Ticket 1 is the thinnest working path through all layers; later tickets widen it. A backlog sliced by layer integrates last, so every integration error arrives at the end.
 
-## Process
+## Method
 
-1. **Read the source.** The spec or plan, and the code it touches. Done when you can name the layers each story needs and the existing modules it extends.
-2. **Cut the tracer.** Ticket 1 is the narrowest path through the main story, across every layer, with the simplest choices that work. Done when ticket 1 alone gives a user something to try.
-3. **Widen.** One ticket per remaining story, edge case or acceptance item, each still crossing the layers it needs. When the user names people by role, assign whole tickets: a server-heavy slice still includes its small UI part. Done when every acceptance item in the source belongs to exactly one ticket.
-4. **Mark who can do it.** **AFK** when an agent can finish it from the ticket alone; **HITL** when it needs a human decision, credentials, design review or a manual step, and say which. Done when every ticket is marked.
-5. **Link.** "Blocked by" with ticket numbers or "none". Done when there are no cycles and, where the source allows it, two tickets can start in parallel after ticket 1.
-6. **Publish.** Write every ticket to `TICKETS.md`, or the file the user names. When the user asked for GitHub issues, or agrees after seeing the list, create one issue per ticket in order with `gh` and rewrite blockers as issue links. Done when every ticket exists and every blocker points at a real ticket.
+1. **Read the spec and the code.** Note the layers each acceptance item touches and the modules it extends. If items lack IDs, number them A1... in spec order and say so.
+2. **Cut the tracer.** Take the most important user path in its simplest form across every layer: hard-code, skip validation and polish. It proves wiring, deploy and the riskiest assumption. Done when ticket 1 alone gives a user something to try.
+3. **Widen by behavior.** One ticket per acceptance item or small group (at most three), each still crossing the layers it needs. Split by behavior (variant, rule, workflow step, data case), never by component. Read [SLICING.md](SLICING.md) for the patterns and the few legitimate single-layer tickets. Done when no title needs "and".
+4. **Assign every item once.** Each acceptance item belongs to exactly one ticket, cited by ID on a `Covers:` line. Security, privacy and performance items go in the slice where they first become checkable. A property needed at the first write (encryption at rest, an authorization check) rides in the ticket that first writes the data, never in a later "hardening" ticket. Done when the closing coverage list names every ID once.
+5. **Order by what blocks what.** A blocker is something a ticket cannot be built or verified without: a route it calls, a column it reads. Check the orderings that bite: backfill before the constraint that needs it, the check before the counter of its failures, every consumer moved before the old form is removed. Do not chain tickets that merely feel sequential. Done when there is no cycle and, after ticket 1, at least two tickets can start in parallel where the spec allows.
+6. **Mark who can do it.** AFK when an agent can finish from the ticket alone. HITL when a human must act: provision a key, answer a spec Open question (name it), review a design, touch production data. When only part of a ticket waits on a decision, slice so the rest ships.
+7. **Write `TICKETS.md`**, or the file the user names. Create GitHub issues only when asked, in dependency order, with blockers as issue links.
 
-Write each ticket so it stays true while the code moves: describe behavior and acceptance, name modules rather than line numbers, and say what is out of scope.
+Name modules, not line numbers. A ticket fits one working session; if its acceptance needs more than three lines, split it.
 
 <ticket-template>
-## <NN>. <user-visible outcome>
-**Blocked by:** <#NN, ...> or none · **Mode:** AFK | HITL: <what the human does>
-**Layers:** <for example schema + API + editor UI>
-**Build:** <two to four sentences on behavior>
+## <N>. <user-visible outcome>
+**Blocked by:** <N, N> or none · **Mode:** AFK | HITL: <what the human does>
+**Covers:** <A1, A4>
+**Layers:** <for example schema, route, page>
+**Build:** <two to four sentences of behavior>
 **Acceptance:**
-- [ ] <checkable result>
-**Out of scope:** <the nearby thing this ticket does not do>
+- [ ] <A1: checkable result, copied from the spec>
+**Out of scope:** <the nearby thing this does not do>
 </ticket-template>
+
+End the file with `## Coverage`: `A1: 1, A2: 3, ...`.
