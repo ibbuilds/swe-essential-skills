@@ -1,6 +1,6 @@
 ---
 description: 'Write-up of a past failure without the word postmortem.'
-tags: [trigger, incident, reworded]
+tags: [trigger, operations, reworded]
 max_turns: 5
 allowed_tools: [Read, Glob, Grep, Skill]
 ---

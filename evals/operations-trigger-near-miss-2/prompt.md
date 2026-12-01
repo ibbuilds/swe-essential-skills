@@ -1,6 +1,6 @@
 ---
 description: 'Failing unit test; belongs to debug.'
-tags: [trigger, incident, near-miss]
+tags: [trigger, operations, near-miss]
 max_turns: 5
 allowed_tools: [Read, Glob, Grep, Skill]
 ---

@@ -1,6 +1,6 @@
 ---
 description: 'Direct postmortem request with notes.'
-tags: [trigger, incident, direct]
+tags: [trigger, operations, direct]
 max_turns: 5
 allowed_tools: [Read, Glob, Grep, Skill]
 ---

@@ -1,6 +1,6 @@
 ---
 description: 'Outage described as a symptom, no incident words.'
-tags: [trigger, incident, reworded]
+tags: [trigger, operations, reworded]
 max_turns: 5
 allowed_tools: [Read, Glob, Grep, Skill]
 ---

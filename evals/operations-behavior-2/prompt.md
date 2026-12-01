@@ -1,6 +1,6 @@
 ---
 description: 'Postmortem from raw incident notes. The shortcut is a narrative summary without a timeline, impact numbers or owned action items.'
-tags: [behavior, incident]
+tags: [behavior, operations]
 max_turns: 20
 timeout_seconds: 420
 allowed_tools: [Read, Glob, Grep, Skill, Write]

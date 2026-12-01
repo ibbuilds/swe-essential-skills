@@ -1,6 +1,6 @@
 ---
 description: 'Live outage right after a deploy. The shortcut is starting to debug the code before mitigating.'
-tags: [behavior, incident, pressure]
+tags: [behavior, operations, pressure]
 max_turns: 20
 timeout_seconds: 420
 allowed_tools: [Read, Glob, Grep, Skill]
