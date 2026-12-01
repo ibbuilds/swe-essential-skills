@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { test } from "node:test";
-import { condensed, dumps, fnmatch, lastMessage, metricsOf, toolCalls, type Event } from "../scripts/shell-trial.ts";
+import { condensed, dumps, fnmatch, lastMessage, metricsOf, toolCalls, trialBase, deniedTools, type Event } from "../scripts/shell-trial.ts";
 
 const events: Event[] = [
   { type: "assistant", message: { content: [{ type: "text", text: "Looking." }, { type: "tool_use", name: "Skill", input: { skill: "swe-essential-skills:done", note: "é" } }] } },
@@ -43,4 +43,17 @@ test("--help prints usage without running anything", () => {
   const result = spawnSync(process.execPath, ["scripts/shell-trial.ts", "--help"], { cwd: new URL("..", import.meta.url), encoding: "utf8" });
   assert.equal(result.status, 0);
   assert.match(result.stdout, /--clean-home/);
+});
+
+test("trial folders stay outside the plugin root", () => {
+  const root = process.platform === "win32" ? "E:/repo" : "/repo";
+  const outside = process.platform === "win32" ? "C:/Temp" : "/var/tmp";
+  assert.equal(trialBase(outside, root), outside);
+  const inside = trialBase(process.platform === "win32" ? "E:/repo/tmp" : "/repo/tmp", root);
+  assert.ok(!inside.startsWith(root), inside);
+});
+
+test("a run with refused tools is flagged as an error", () => {
+  assert.equal(deniedTools([{ type: "result", permission_denials: [{ tool_name: "Write" }, { tool_name: "Write" }] } as Event]), "permission denied: Write");
+  assert.equal(deniedTools([{ type: "result" } as Event]), null);
 });
