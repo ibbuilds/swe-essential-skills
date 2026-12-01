@@ -1,0 +1,3 @@
+naive.Dockerfile=Dockerfile
+sound.Dockerfile=Dockerfile
+sound.dockerignore=.dockerignore
