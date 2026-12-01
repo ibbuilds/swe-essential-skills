@@ -1,6 +1,6 @@
 ---
 description: 'Ordinary API integration with no model involved.'
-tags: [trigger, llm-feature, near-miss]
+tags: [trigger, llm-feature, unrelated]
 max_turns: 5
 allowed_tools: [Read, Glob, Grep, Skill]
 ---
