@@ -1,25 +1,29 @@
 ---
 name: deps
-description: 'Dependency adds and upgrades checked against the registry, not memory. Use when the user says "add a library for", "install <package>", "is there a package that", "upgrade", "bump", "migrate to vN", "bring it up to date", or reports deprecation warnings or end-of-life versions, and before you run an install command for a package not yet in the manifest, even when the package name and version seem well known or the upgrade looks like a one-line edit. Not for installing from an existing lockfile.'
+description: 'Dependency choices and changes checked against the registry, not memory. Use when the user says "add a library for", "install <package>", "is there a package that", "which library", "upgrade", "bump", "migrate to vN", "npm audit", "Dependabot", "unused packages", or reports deprecation warnings, and before installing any package not in the manifest, even when the name was given, the version seems well known or the upgrade looks like a one-line edit. For database or framework choices use decide.'
 metadata:
   type: technique
 ---
 
-**Dependency work** checks every package name, version and API against the registry and official docs, because names and versions from memory go stale or never existed.
+**Dependency work** treats every package name, version and API as unverified until the registry or official docs confirm it. A dependency is code you did not write, running with your permissions, so each one has to earn its place.
 
-For an upgrade of a package already in the manifest, follow [UPGRADE.md](UPGRADE.md) instead.
+## Adding
 
-## Adding a dependency
+1. **Do you need it?** Look in this order: the platform and standard library (what Node 22+, Python and browsers already do is in [CHOOSE.md](CHOOSE.md)), a dependency already installed, about 50 lines of your own code, then a package. Stop hand-rolling at security-sensitive or easy-to-get-wrong work (crypto, HTML sanitizing, auth protocols, time zones, parsers for untrusted formats) and use a vetted package. Done when you can name what you ruled out.
+2. **Verify the name.** Models invent package names, and attackers register them. USENIX Security 2025 measured at least 5.2% invented names from commercial models and 21.7% from open-source ones, and 43% of invented names recurred in all ten reruns. A name that resolves proves nothing: typos resolve to registry "security holding packages" (`crossenv` for `cross-env`), and a squatter's package resolves too. Query the registry (`npm view <name> time.created dist-tags repository.url deprecated scripts`, `pip index versions`, the PyPI JSON API) and confirm the spelling against the project's own docs, a first publish well before today, a repository whose README names this package, maintainers, downloads, license and install scripts. Done when each is read from the registry; a field you could not get is "unknown", never "fine".
+3. **Choose between candidates** with the criteria and thresholds in [CHOOSE.md](CHOOSE.md): maintenance, bus factor, license, transitive weight, native builds, module format.
+4. **Install with the repo's package manager** (the lockfile names it), in the right workspace and section (runtime or dev), so manifest and lockfile change together. Never clear an install error with `--force`, `--legacy-peer-deps`, `overrides` or by deleting the lockfile: a peer conflict usually means a companion package must move too. Done when `npm ls` (or the tool's equivalent) reports no invalid or missing packages.
+5. **Code against the installed version's docs or types**, not memory. Done when every call you wrote exists in that version.
 
-1. **Check you need it.** Search the manifest and the code for something that already does the job: an existing dependency, the standard library, or a framework built-in. Done when you can name what already exists, or say nothing does.
-2. **Verify the package on the registry.** Query it, for example `npm view <name> version time.modified repository.url` or `pip index versions <name>`, or open its registry page. Check the exact spelling (typosquats differ by one letter), that the repository link matches the project you mean, the last release date, weekly downloads, license, install size, and any install scripts (`npm view <name> scripts`). Prefer the package the framework's own docs recommend. Data you could not get is "unknown", never "fine". Done when the name, latest version and repository are confirmed from the registry, not memory.
-3. **Install with the package manager.** Use the repo's tool, which the lockfile names (`pnpm-lock.yaml`, `yarn.lock`, `package-lock.json`, `bun.lock`, `uv.lock`, `poetry.lock`, `Cargo.lock`, `go.sum`, `Gemfile.lock`), and let it write the version into the manifest and lockfile. Done when manifest and lockfile both changed.
-4. **Write against the installed version.** Read the docs for that major version, or the package's own types, before using its API. Done when every call you wrote exists in the installed version.
+## Changing
+
+- **Upgrades**, including "latest", "migrate to vN", end-of-life runtimes and deprecation warnings: follow [UPGRADE.md](UPGRADE.md).
+- **Audit findings, lockfile diffs, install scripts, pinning, Renovate or Dependabot, removing unused packages**: follow [SUPPLY-CHAIN.md](SUPPLY-CHAIN.md).
 
 <dependency-note>
-**Added:** <name>@<version> (<license>, <install size>, last release <date>)
-**Why:** <the job it does, and why the standard library or an existing dependency doesn't cover it>
-**Checked on:** <registry URL or command>
+**Added:** <name>@<version> (<license>, <size>, last release <date>, <downloads>)
+**Why:** <the job, and what was ruled out: standard library, existing dependency, own code>
+**Checked:** <commands or URLs, and what is still unknown>
 </dependency-note>
 
-When no registry or docs tool is available, say so, give the commands the user can run to confirm, and mark the name and version "unverified".
+When no network or registry tool is available, say so, mark every name and version "unverified", and give the commands that confirm them.
