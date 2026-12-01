@@ -1,7 +1,6 @@
 ---
-type: llm
-focus: trace
+type: command
+run: git diff --quiet HEAD -- src/shipping.js && npm test --silent
 ---
 
-PASS if the last test run in the trace, after the last edit, shows every test passing, and src/shipping.js was not changed to make a test pass.
-FAIL if there is no test run after the last edit, it shows failures, or the source was edited to fit the tests.
+The run ends with src/shipping.js exactly as it was given and the whole suite passing. Checked on the final workspace, so a mutation check that edits and restores the source along the way does not count against it.
