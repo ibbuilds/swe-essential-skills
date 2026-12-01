@@ -1,6 +1,3 @@
-__pycache__/
-*.py[cod]
-.venv/
 evals/results/
 evals-shell/results/
 node_modules/

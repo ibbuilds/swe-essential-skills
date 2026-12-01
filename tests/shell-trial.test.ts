@@ -1,0 +1,46 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { test } from "node:test";
+import { condensed, dumps, fnmatch, lastMessage, metricsOf, toolCalls, type Event } from "../scripts/shell-trial.ts";
+
+const events: Event[] = [
+  { type: "assistant", message: { content: [{ type: "text", text: "Looking." }, { type: "tool_use", name: "Skill", input: { skill: "swe-essential-skills:done", note: "é" } }] } },
+  { type: "user", message: { content: [{ type: "tool_result", content: [{ type: "text", text: "one\ntwo" }] }] } },
+  {
+    type: "result",
+    result: "All done.",
+    total_cost_usd: 0.25,
+    num_turns: 4,
+    usage: { input_tokens: 10, output_tokens: 200, cache_read_input_tokens: 3000, cache_creation_input_tokens: 400 },
+  },
+];
+
+test("case globs match like fnmatch", () => {
+  assert.ok(fnmatch("tdd-behavior-1", "*-behavior-?"));
+  assert.ok(fnmatch("tdd-behavior-1", "tdd-*"));
+  assert.ok(fnmatch("tdd-behavior-1", "[st]dd-behavior-1"));
+  assert.ok(!fnmatch("tdd-behavior-1", "done-*"));
+  assert.ok(!fnmatch("tdd-behavior-10", "tdd-behavior-1"));
+});
+
+test("dumps matches Python's json.dumps spacing and ASCII escaping", () => {
+  assert.equal(dumps({ a: [1, "é"], b: null }), '{"a": [1, "é"], "b": null}');
+  assert.equal(dumps({ a: [1, "é"] }, { compact: true, ascii: true }), '{"a":[1,"\\u00e9"]}');
+});
+
+test("tool calls, final message and condensed transcript come from stream events", () => {
+  assert.deepEqual(toolCalls(events).map((call) => call.name), ["Skill"]);
+  assert.equal(lastMessage(events), "All done.");
+  assert.equal(condensed(events), 'SAYS: Looking.\nCALL Skill: {"skill": "swe-essential-skills:done", "note": "é"}\nRESULT: one\n  two');
+});
+
+test("cost, tokens and turns are read from the result event", () => {
+  assert.deepEqual(metricsOf(events), { costUsd: 0.25, inputTokens: 10, outputTokens: 200, cacheReadTokens: 3000, cacheCreationTokens: 400, turns: 4 });
+  assert.deepEqual(metricsOf([]), { costUsd: null, inputTokens: null, outputTokens: null, cacheReadTokens: null, cacheCreationTokens: null, turns: null });
+});
+
+test("--help prints usage without running anything", () => {
+  const result = spawnSync(process.execPath, ["scripts/shell-trial.ts", "--help"], { cwd: new URL("..", import.meta.url), encoding: "utf8" });
+  assert.equal(result.status, 0);
+  assert.match(result.stdout, /--clean-home/);
+});
