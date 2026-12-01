@@ -128,6 +128,12 @@ export function markdown(all: Row[]): string {
   return lines.join("\n") + "\n";
 }
 
+/** Older trials recorded a run cut off by the 5-hour limit as a normal run; its trace still shows the rejection. */
+export function rateLimitedTrace(file: string): boolean {
+  if (!existsSync(file)) return false;
+  return /"five_hour":\{[^}]*"status":"rejected"/.test(readFileSync(file, "utf8"));
+}
+
 type Found = { file: string; kind: "aggregate" | "summary" };
 
 function findResults(path: string): Found[] {
@@ -170,7 +176,9 @@ export function collect(inputs: string[], root = "."): Row[] {
         keep("plugin eval", first.model, first.case, aggregate.startedAt, group);
       }
     } else if (Array.isArray(data)) {
-      const runs = (data as ShellRun[]).filter((r) => r && typeof r.case === "string" && typeof r.arm === "string");
+      const runs = (data as ShellRun[])
+        .filter((r) => r && typeof r.case === "string" && typeof r.arm === "string")
+        .map((r) => (!r.error && rateLimitedTrace(join(dirname(file), `${r.case}-${r.arm}-${r.run}.jsonl`)) ? { ...r, error: "rate limited: 5-hour window (from trace)" } : r));
       const byArm = new Map<string, ShellRun[]>();
       for (const r of runs) {
         const key = `${r.case}\u0000${r.model ?? "unknown"}\u0000${r.arm}`;

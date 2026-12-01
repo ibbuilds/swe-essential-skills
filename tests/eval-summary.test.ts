@@ -102,3 +102,20 @@ test("collect keeps the latest run per arm, so a re-run of one arm keeps the oth
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+test("collect drops a run whose trace shows the 5-hour window rejected, even without a recorded error", () => {
+  const root = mkdtempSync(join(tmpdir(), "eval-summary-test-"));
+  try {
+    for (const dir of ["evals-shell/d-behavior-1", "shell/20261201T000000"]) mkdirSync(join(root, dir), { recursive: true });
+    const trial = (runNo: number, score: number) => ({ case: "d-behavior-1", arm: "with", run: runNo, model: "opus", score, cost: 0.1, wallSeconds: 20 });
+    writeFileSync(join(root, "shell/20261201T000000/summary.json"), JSON.stringify([trial(1, 1), trial(2, 0.5)]));
+    writeFileSync(
+      join(root, "shell/20261201T000000/d-behavior-1-with-2.jsonl"),
+      JSON.stringify({ type: "rate_limit_event", rate_limit_info: { unifiedWindows: { five_hour: { utilization: 1, status: "rejected" } } } }) + "\n",
+    );
+    const rows = collect([join(root, "shell")], root);
+    assert.deepEqual(rows.map((r) => [r.runs, r.passes]), [[1, 1]]);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
