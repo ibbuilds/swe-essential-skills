@@ -116,7 +116,7 @@ Visual design methodology is out of scope. Implementing interfaces, accessibilit
 
 ## Activation
 
-Skills fire from their descriptions. Claude rarely looks for a skill in the middle of a task, so the plugin adds one SessionStart hook: a single sentence (about 70 tokens) at startup and after `/clear` or compaction, reminding Claude to call `testing` or `diagnose` before writing code, `deps` before installing a package and `done` before reporting back. It is the only hook. Enforcement such as blocking edits or gating stops belongs in your own environment and CI, not in a skill pack.
+Skills fire from their descriptions. Claude rarely looks for a skill in the middle of a task, so the plugin adds one SessionStart hook: a short reminder (about 90 tokens) at startup and after `/clear` or compaction, reminding Claude to load the skill for the area it is changing plus `testing` (or `diagnose` for a bug) before writing code, `deps` before installing a package and `done` before reporting back. Before the area names were added, Claude loaded `testing` and `done` but never `frontend` while building a form (0 of 3 runs). It is the only hook. Enforcement such as blocking edits or gating stops belongs in your own environment and CI, not in a skill pack.
 
 ## Results
 

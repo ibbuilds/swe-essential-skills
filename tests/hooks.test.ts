@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, test } from "node:test";
 
@@ -23,6 +23,14 @@ describe("SessionStart hook", () => {
 
   test("reminder uses namespaced skill names", () => {
     const command = entries[0]!.hooks[0]!.command;
-    for (const skill of ["testing", "diagnose", "deps", "done"]) assert.ok(command.includes(`swe-essential-skills:${skill}`), skill);
+    for (const skill of ["frontend", "testing", "diagnose", "deps", "done"]) assert.ok(command.includes(`swe-essential-skills:${skill}`), skill);
+  });
+
+  test("reminder names every area skill that exists", () => {
+    const command = entries[0]!.hooks[0]!.command;
+    for (const skill of ["backend", "database", "security", "performance", "llm-feature", "ship", "operations"]) {
+      assert.ok(command.includes(skill), skill);
+      assert.ok(existsSync(join(import.meta.dirname, "..", "skills", skill, "SKILL.md")), skill);
+    }
   });
 });

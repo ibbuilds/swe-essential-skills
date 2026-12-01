@@ -24,7 +24,7 @@ metadata:
 - **Allowlist what leaves the system:** fields returned to a client or model (never a whole row), keys logged, hosts fetched, image origins rendered, tools an agent may call. A denylist leaks the next field someone adds.
 - **Model output is untrusted input,** and so is any error object that carries a request. Rendering, fetching or logging them needs the same controls as user input.
 - **Deny on failure:** a failed lookup, bad token, missing session or timeout in a check refuses the request.
-- **Use the framework's parameterization, escaping, sessions and crypto.** Passwords: Argon2id (19 MiB, 2 iterations, 1 lane), else scrypt or bcrypt cost 10+. Tokens: 128+ random bits, stored hashed, with an expiry. Compare secrets in constant time.
+- **Numbers:** passwords Argon2id (19 MiB, 2 iterations, 1 lane), else scrypt or bcrypt cost 10+. Tokens: 128+ random bits, stored hashed, with an expiry. Compare secrets in constant time.
 - Packages, lockfiles and pinned actions: call the Skill tool with `deps`. Model evals and cost: call the Skill tool with `llm-feature`.
 
 ## Calibration
