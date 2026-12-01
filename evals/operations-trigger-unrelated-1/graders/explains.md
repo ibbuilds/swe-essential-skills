@@ -1,5 +1,5 @@
 ---
 type: regex
-pattern: 'SLO'
+pattern: 'semaphore'
 flags: i
 ---
