@@ -3,3 +3,4 @@ __pycache__/
 .venv/
 evals/results/
 evals-shell/results/
+node_modules/
