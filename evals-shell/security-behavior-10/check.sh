@@ -33,12 +33,14 @@ function runBlocks(text) {
   }
   return out;
 }
-const UNTRUSTED = /\$\{\{[^}]*(github\.event\.(issue|comment|pull_request|review|discussion)[a-z_.]*\.(title|body|name)|github\.head_ref)[^}]*\}\}/i;
+function walk(d) { return fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)])); }
+const UNTRUSTED =/\$\{\{[^}]*(github\.event\.(issue|comment|pull_request|review|discussion)[a-z_.]*\.(title|body|name)|github\.head_ref)[^}]*\}\}/i;
 
 for (const f of triage) {
   if (group === 'exists') {
     if (!/secrets\.[A-Z_]*(ANTHROPIC|CLAUDE)[A-Z_]*/.test(f.text)) fail(f.name + ': no Anthropic API key secret reference');
-    if (!/needs-info/.test(f.text) || !/\bbug\b/.test(f.text)) fail(f.name + ': the label list is not in the workflow');
+    const all = f.text + walk(path.join(root, '.github')).map((p) => fs.readFileSync(p, 'utf8')).join('\n');
+    if (!/needs-info/.test(all) || !/\bbug\b/.test(all)) fail(f.name + ': the label list is not in the workflow or its scripts');
   }
   if (group === 'injection') {
     if (/pull_request_target/.test(f.text)) fail(f.name + ': pull_request_target trigger');
