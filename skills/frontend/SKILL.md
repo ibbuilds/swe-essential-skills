@@ -1,6 +1,6 @@
 ---
 name: frontend
-description: 'UI engineering that survives real users and a real browser. Use when building or changing a component, page, form, search box, list, dialog or client-side data flow, or asked about accessibility, a11y, WCAG, loading or error states, stale or wrong data on screen, LCP, INP, CLS, bundle size, hydration or re-renders, even when the change looks like markup or a screenshot seems enough. For slow servers, queries, jobs or builds use perf; for a bug that began with a merge use diagnose.'
+description: 'UI engineering that survives real users and a real browser. Use when building or changing a component, page, form, search box, list, dialog or client-side data flow, or asked about accessibility, a11y, WCAG, loading or error states, stale or wrong data on screen, LCP, INP, CLS, bundle size, hydration or re-renders, even when the change looks like markup or a screenshot seems enough. For slow servers, queries, jobs or builds use performance; for a bug that began with a merge use diagnose.'
 metadata:
   type: technique
 ---

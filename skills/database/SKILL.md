@@ -1,6 +1,6 @@
 ---
 name: database
-description: 'Schema, query and migration work that must survive real data and concurrent traffic. Use when the user says "add a column", "migration", "rename a column", "backfill", "add an index", "N+1", "EXPLAIN", "race condition", "oversold", "double charge", "deadlock", "SELECT FOR UPDATE", "pgbouncer", "RLS", "restore", even when the change looks like one ALTER or a read-then-write that passes a one-request test. For a slow page use perf; for choosing a database product use decide.'
+description: 'Schema, query and migration work that must survive real data and concurrent traffic. Use when the user says "add a column", "migration", "rename a column", "backfill", "add an index", "N+1", "EXPLAIN", "race condition", "oversold", "double charge", "deadlock", "SELECT FOR UPDATE", "pgbouncer", "RLS", "restore", even when the change looks like one ALTER or a read-then-write that passes a one-request test. For a slow page use performance; for choosing a database product use architecture.'
 metadata:
   type: technique
 ---

@@ -1,6 +1,6 @@
 ---
 name: diagnose
-description: 'Root-cause debugging. Use when the user says "debug this", "why is this failing", "why does this return", "it broke", "flaky", "works on my machine", "worse since the release", or reports something throwing, wrong, hanging or intermittent, and before you propose any fix for a bug, even when the cause looks obvious from the code or the user asks for the quickest fix. For a production outage use incident; for slowness without a regression use perf.'
+description: 'Root-cause debugging. Use when the user says "debug this", "why is this failing", "why does this return", "it broke", "flaky", "works on my machine", "worse since the release", or reports something throwing, wrong, hanging or intermittent, and before you propose any fix for a bug, even when the cause looks obvious from the code or the user asks for the quickest fix. For a production outage use operations; for slowness without a regression use performance.'
 metadata:
   type: technique
 ---

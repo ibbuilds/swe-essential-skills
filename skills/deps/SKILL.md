@@ -1,6 +1,6 @@
 ---
 name: deps
-description: 'Dependency choices and changes checked against the registry, not memory. Use when the user says "add a library for", "install <package>", "is there a package that", "which library", "upgrade", "bump", "migrate to vN", "npm audit", "Dependabot", "unused packages", or reports deprecation warnings, and before installing any package not in the manifest, even when the name was given, the version seems well known or the upgrade looks like a one-line edit. For database or framework choices use decide.'
+description: 'Dependency choices and changes checked against the registry, not memory. Use when the user says "add a library for", "install <package>", "is there a package that", "which library", "upgrade", "bump", "migrate to vN", "npm audit", "Dependabot", "unused packages", or reports deprecation warnings, and before installing any package not in the manifest, even when the name was given, the version seems well known or the upgrade looks like a one-line edit. For framework choices use architecture.'
 metadata:
   type: technique
 ---
