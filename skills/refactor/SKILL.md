@@ -1,25 +1,27 @@
 ---
 name: refactor
-description: 'Behavior-preserving refactoring, and finding what is worth refactoring. Use when the user says "refactor", "clean up", "tidy", "split into smaller functions", "extract", "deduplicate", "this is a mess", "untangle", "what should we refactor", or "the codebase is getting hard to change", even when the code has no tests or the request also asks for a behavior change "while you are at it". For a quick cleanup pass over your own uncommitted changes use simplify.'
+description: 'Behavior-preserving refactoring, dead-code removal, and finding what is worth refactoring. Use when the user says "refactor", "clean up", "tidy", "split into smaller functions", "extract", "deduplicate", "delete the dead code", "this is a mess", "untangle", "what should we refactor", even when the code has no tests or the request also asks for a behavior change "while you are at it". For a quick cleanup pass over your own uncommitted changes use simplify.'
 metadata:
   type: technique
 ---
 
-**Refactoring** changes structure without changing behavior, proven by tests that pass before, between and after small steps.
+**Refactoring** changes structure and leaves behavior alone. The result is judged by two things: nothing observable changed, and something measurable got simpler.
 
-When the user asks *what* to refactor rather than to refactor a named piece of code, follow [SURVEY.md](SURVEY.md) instead.
+1. **Pin what exists, quirks included.** Write characterization tests through the public interface that record what the code does today: a grid of inputs around every branch boundary, not one happy path. Surprising results get a test and a comment, not a fix. When asked to merge near-identical copies, `diff` them first: each difference (a cap, a rounding rule, an extra field) is behavior the merged code must keep as a parameter or a strategy. Untestable code, seams and fixtures: [TECHNIQUES.md](TECHNIQUES.md).
+2. **Move in small mechanical steps** (extract, inline, rename, move), running the pinned tests after each. A red step is reverted, not patched forward. Public signatures, exports, CLI flags and file paths stay put unless the user asked; if they must change, add the new one next to the old one and migrate callers (parallel change).
+3. **Prove it got simpler** with a number you can show: a rule now defined once (`grep` the literal), function length and nesting, files touched per change, exports before and after. If you cannot name what improved, revert.
+4. **Behavior changes come after, as their own edit.** "While you are at it, make X do Y" is done once the refactor is green: update the test for Y first, then change the code. In baseline runs the change was folded into the refactor 3 of 3 times, which makes a regression impossible to tell apart from the request.
+5. **Delete only what is unreachable by every route, not just by name.** Absence of a name in a grep is not proof. Check names built at runtime (`'on' + Type`, `require(dir + name)`, registries, reflection, decorators), directory-scanned plugins and commands, `bin`, npm scripts, CI, Docker and cron files, config and docs that name them, exports that other repositories import, and test-only uses. Then delete in its own commit so it reverts cleanly. Unsure items go on a list for the user instead of into the diff.
+6. **Tidy before a change when it makes the change cheaper**, in its own small commit (guard clauses, explaining names, extracting the piece you are about to change, reordering); otherwise leave the code alone. Large replacements are done by strangling, not by rewrite: [TECHNIQUES.md](TECHNIQUES.md).
 
-## Process
-
-1. **Pin current behavior.** Find the tests that cover the code. Where coverage is thin, first write characterization tests through the public interface that assert what the code does today, odd cases included; a surprising case gets a test and a note, not a fix. Done when every branch you will touch is covered and the tests pass, or "not run" with the command.
-2. **Move in small steps.** One mechanical change at a time (extract, rename, inline, move), running the pinned tests after each. When a step goes red, undo that step instead of patching forward. Before deleting code that looks pointless, find why it exists (`git log -L`, callers, comments); keep it if the reason still holds. Done when the target structure is reached with the tests green.
-3. **Check it got simpler.** Compare before and after: fewer concepts a reader must hold, a smaller interface, less duplication. If the result is not clearly simpler, revert it and say so. Done when you can name what got simpler.
-4. **Change behavior separately.** A requested behavior change ("while you're at it, make X do Y") comes after the refactor: update the test for the new behavior first, then change the code in its own edit. Done when the report lists the refactor and the behavior change as separate steps.
+When the user asks what to refactor, rank candidates by evidence and propose; change nothing: [SURVEY.md](SURVEY.md).
 
 <refactor-report>
-**Pinned by:** <tests, new ones marked>; result before: <passed / not run>
+**Pinned by:** <tests, new ones marked>; before: <result>
 **Steps:** 1. <mechanical change> 2. ...
-**Simpler because:** <what a reader no longer has to hold>
-**Behavior change (separate):** <test updated, then code> or none
-**Tests after:** <passed / not run with command>
+**Measurably simpler:** <before and after number>
+**Kept on purpose:** <quirks and public surface preserved>
+**Behavior change (separate):** <test, then code> or none
+**Deleted / not deleted:** <what, and the evidence it was unreachable; what stayed and why>
+**Tests after:** <result>
 </refactor-report>

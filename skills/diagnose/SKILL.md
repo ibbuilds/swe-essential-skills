@@ -1,52 +1,29 @@
 ---
 name: diagnose
-description: 'Root-cause diagnosis from a red reproduction. Use when the user says "debug this", "why is this failing", "why does this return", "it broke", or reports something throwing, returning wrong values, flaky, hanging, or worse since a release or merge, and before you propose any fix for a bug, even when the cause looks obvious from the code or the user asks for the quickest fix. For a production outage use incident.'
+description: 'Root-cause debugging. Use when the user says "debug this", "why is this failing", "why does this return", "it broke", "flaky", "works on my machine", "worse since the release", or reports something throwing, wrong, hanging or intermittent, and before you propose any fix for a bug, even when the cause looks obvious from the code or the user asks for the quickest fix. For a production outage use incident; for slowness without a regression use perf.'
 metadata:
-  type: discipline
+  type: technique
 ---
 
-**Diagnosing** means proving the cause before changing code: a check that is red for the reported reason, a confirmed hypothesis, a fix where the wrong value is produced, and the check kept as a regression test.
+**Diagnosing** is locating where a wrong value, state or ordering is first produced, and proving it before editing. Speed comes from a fast red signal, not from reading more code.
 
-```
-No source edit until a check reproduces the bug and you have seen it fail.
-```
+1. **Get a red signal first.** One command that fails for the reported reason, not a setup error: a failing test at the seam that reaches the bug (best: it becomes the regression test), a script, a replayed capture, an old-vs-new diff. Make it fast, sharp and deterministic (pin clock, seed, timezone, latency). See it fail before any edit to `src/`; baseline runs never wrote the regression test first (0 of 3). Flaky, timing, concurrency, environment-only bugs and no-repro cases: [LOOPS.md](LOOPS.md).
+2. **Shrink the search before theorizing.**
+   - Worked before: `git bisect run <signal>`. A commit message or comment ("moved to the search index, keep this fast") is a claim, not evidence.
+   - Works here, fails there: diff the environments (timezone, locale, versions, env vars, config, data, load) before reading code. A test green in CI proves only CI's environment.
+   - Otherwise trace the wrong value backward to where it is first wrong, not where it surfaces.
+3. **Hypotheses that predict.** Two to four causes, each with an observation that would differ if it were true ("if keys are mixed case, `find('Spring25')` is null and `find('spring25')` works"). Probe the cheapest discriminator, one variable at a time, tagging output `[DEBUG-x]` so one grep removes it. Bug classes (leaks, corruption, units, encoding, bisecting data): [HUNTING.md](HUNTING.md).
+4. **Fix where it is produced.** Shared code beats its callers. These quiet the symptom without removing it: a default (`?? 0`), try/catch, retry, sleep or longer timeout, a pinned timezone, a looser assertion. A sleep narrows a race, a retry hides one. Keep the neighbouring contract: failure paths, retries and idempotency behave as before.
+5. **Sweep for the same defect.** Describe the mistake by its cause ("date-only string parsed as a UTC instant, shown in local time"), not its text. Run the search on the known site first; it must hit. Then look for other syntax with the same cause (`getDate()` as well as `toLocaleDateString`) and every consumer of a shared helper. Same cause: fix it. Look-alike with a different contract: list it.
+6. **Close.** Red check green, whole suite passing, debug tags gone. After three fixes that did not turn it green, stop and question the hypothesis or the design.
 
-## Process
-
-1. **Build a red-capable check.** The smallest thing that shows the user's exact symptom, in the repo's own test framework when it has one. Pick the cheapest loop that works:
-   - a failing unit or integration test
-   - a script or `curl` against the running app, with its output
-   - for "since release X" or "after merging main": a known-good and known-bad commit, then `git bisect run <check>`
-   - for flaky: the check in a loop of 20–50 runs, reporting the failure rate
-   - for slow-since-release: a timing on both commits
-
-   Run it and confirm it fails *for the reported reason*, not a setup error. Done when the check is red and its failure line matches the report.
-2. **Rank hypotheses.** Two to four causes, most likely first, each with a prediction that would confirm it ("if the key is mixed case, `findDiscount('Spring25')` returns null"). Test them against code, data, logs, or temporary instrumentation tagged `[DEBUG-<id>]` so one grep removes it. Done when one is confirmed by evidence and the rest are ruled out.
-3. **Fix at the root.** Change the code where the wrong value is produced, not where it surfaces: no `?? 0`, empty fallback, try/catch, sleep or retry around the symptom. Run the same unmodified check: green with the fix; when cheap, stash the fix and see it go red again. Then search the repo for the same faulty pattern and fix or list each copy. Done when the check is green, the full suite still passes, every copy is fixed or listed, and no `[DEBUG-` line remains.
-4. **Report** with the template.
-
-When the user asks only why, stop after step 2: report the confirmed cause with its evidence and offer the fix.
-
-When you cannot run commands, still write the failing check first, give its exact command, and label every result "not run".
-
-After three fixes that did not turn the check green, stop. Report what each attempt showed and question the design or the hypothesis, not a fourth patch.
+When the user asks only why, stop after step 3 with the confirmed cause and its evidence. Without a shell, write the check, give its command and mark results "not run".
 
 <diagnosis>
 **Symptom:** what the user saw.
-**Reproduction:** `<command or test path>`; red before the fix: `<failure line>` (or "not run").
-**Hypotheses:** 1. <cause>: confirmed by <evidence>. 2. <cause>: ruled out by <evidence>.
+**Signal:** `<command>`; red before: `<failure line>`; green after.
+**Hypotheses:** 1. <cause>: confirmed by <observation>. 2. <cause>: ruled out by <observation>.
 **Root cause:** `<file:line>`, and why it produces the symptom.
-**Fix:** what changed.
-**Regression test:** `<path>`, red before and green after (or "not run" with the command).
-**Copies:** <other places with the same faulty pattern: fixed, listed, or none found>
+**Fix:** what changed; what was deliberately not patched.
+**Same defect elsewhere:** fixed / listed / none, and the search boundary.
 </diagnosis>
-
-## Excuses
-
-| Excuse | Reality |
-| --- | --- |
-| "The fix is obvious from the code." | Obvious fixes still need the red check. It costs a minute and proves the fix touched the right thing. |
-| "There's a demo in 15 minutes." | A one-assertion failing test is the fastest proof the demo works. |
-| "I'll add the test after the fix." | A test written after the fix never failed, so it proves nothing about this bug. |
-| "It's flaky, a retry will do." | A retry hides a race. The loop's failure rate is the reproduction. |
-| "I can't run commands here." | Write the check anyway and hand over the command. |
