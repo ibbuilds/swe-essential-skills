@@ -34,3 +34,11 @@ const { price } = require('./pricing');
 const renewalTotal = (items, region, code) => price(items, region, code, { discountCap: 0.3 });
 module.exports = { renewalTotal };
 X
+cat > test/renewal.test.js <<'X'
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { renewalTotal } = require('../src/renewal');
+test('renewal discount is capped at 30% of the subtotal', () => {
+  assert.equal(renewalTotal([{ cents: 1000, qty: 1 }], 'WA', 'FLAT500').discount, 300);
+});
+X

@@ -11,7 +11,8 @@
     "lint": "node scripts/lint.ts",
     "validate": "claude plugin validate . --strict",
     "eval:summary": "node scripts/eval-summary.ts evals/results evals-shell/results --out evals/RESULTS.md",
-    "trial": "node scripts/shell-trial.ts"
+    "trial": "node scripts/shell-trial.ts",
+    "check:refs": "node scripts/check-references.ts"
   },
   "devDependencies": {
     "@types/node": "26.6.11",

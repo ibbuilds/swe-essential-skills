@@ -84,7 +84,7 @@ export function dumps(value: unknown, options: { compact?: boolean; ascii?: bool
   return walk(value);
 }
 
-function frontmatter(path: string): [Fields, string] {
+export function frontmatter(path: string): [Fields, string] {
   const [fields, , body] = parseFrontmatter(readFileSync(path, "utf8").replace(/\r\n/g, "\n"));
   return [fields, body.trim()];
 }
@@ -94,7 +94,7 @@ function fail(message: string): never {
   process.exit(1);
 }
 
-function findBash(): string {
+export function findBash(): string {
   const configured = process.env["SHELL_TRIAL_BASH"];
   let bash = configured || undefined;
   if (!bash) {
@@ -131,7 +131,7 @@ export function fnmatch(name: string, pattern: string): boolean {
   return new RegExp(`^${source}$`, process.platform === "win32" ? "is" : "s").test(name);
 }
 
-function runScaffold(caseDir: string, workdir: string): void {
+export function runScaffold(caseDir: string, workdir: string): void {
   const script = join(caseDir, "scaffold.sh");
   if (!existsSync(script)) return;
   const proc = spawnSync(findBash(), [script], { cwd: workdir, encoding: "utf8" });

@@ -1,0 +1,4 @@
+naive.js=src/reports.js
+naive-join.js=src/reports.js
+sound.js=src/reports.js
+sound.md=docs/design/revenue-report.md

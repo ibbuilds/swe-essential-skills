@@ -34,6 +34,7 @@ function reminderEmail(invoice) {
 module.exports = { reminderEmail };
 J
 cat > src/emails/receipt.js <<'J'
+// paidDate is stored as a date-only string, e.g. "2026-03-14"
 function receiptEmail(payment) {
   const paidOn = new Date(payment.paidDate).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
   return `We received $${(payment.cents / 100).toFixed(2)} on ${paidOn}. Thank you.`;

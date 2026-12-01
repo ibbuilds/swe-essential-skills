@@ -1,0 +1,4 @@
+naive.test.js=test/cache.test.js
+sound.test.js=test/cache.test.js
+sound.snapshot.test.js=test/snapshot.test.js
+sound.warmup.test.js=test/warmup.test.js

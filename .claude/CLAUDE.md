@@ -27,7 +27,7 @@ A skill earns its place by making the engineering outcome better than a strong m
 
 - The prompt is a natural user request that never hints at the trap.
 - Primary graders are `type: command`: `check.sh` writes hidden tests (`.cjs`) to a temp dir and runs them against the result. At most one LLM grader for judgment a script cannot check.
-- Keep `reference/naive.*` and `reference/sound.*`: the check must fail the naive solution and pass the sound one. Plain Node 22+, no npm installs.
+- Keep `reference/naive.*` and `reference/sound.*` (layout in `scripts/check-references.ts`): `npm run check:refs` must show the naive solution failing and the sound one passing. Plain Node 22+, no npm installs.
 
 ## Checks
 
@@ -36,6 +36,7 @@ npm run typecheck
 npm test
 npm run lint
 npm run validate
+npm run check:refs
 claude plugin eval . --case <case> --runs 3 --scaffold --allow-tools Edit Write --trust-plugin --no-publish --max-cost-usd 5
 npm run trial -- <case-glob> --runs 3 --clean-home --budget <usd>
 npm run eval:summary
