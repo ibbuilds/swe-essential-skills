@@ -12,7 +12,7 @@ metadata:
 Test-first is the default; follow the user if they choose otherwise. A test written after the code passes on its first run, so you never learn whether it can fail.
 
 1. List the behaviors, simplest first, each as input to expected result. Include boundaries and error paths.
-2. One behavior at a time: write one test, run it, and check that it fails because the behavior is missing (not an import or syntax error). Write the least code that passes. Run the whole suite. Done when the list is empty and the suite is green.
+2. One behavior per cycle: write one test, run it, and check that it fails because the behavior is missing (not an import or syntax error). Write the least code that passes it, run the whole suite, and only then write the next test. A batch of tests written up front checks imagined behavior, and one run cannot show which behavior each line of code is for. Done when the list is empty and the suite is green.
 
 Without a shell, mark red and green "not run" with the suite command.
 
