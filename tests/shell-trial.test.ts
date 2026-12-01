@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { test } from "node:test";
-import { condensed, dumps, fnmatch, lastMessage, metricsOf, toolCalls, trialBase, deniedTools, type Event } from "../scripts/shell-trial.ts";
+import { condensed, dumps, fnmatch, lastMessage, metricsOf, toolCalls, trialBase, deniedTools, fiveHour, type Event } from "../scripts/shell-trial.ts";
 
 const events: Event[] = [
   { type: "assistant", message: { content: [{ type: "text", text: "Looking." }, { type: "tool_use", name: "Skill", input: { skill: "swe-essential-skills:done", note: "é" } }] } },
@@ -56,4 +56,10 @@ test("trial folders stay outside the plugin root", () => {
 test("a run with refused tools is flagged as an error", () => {
   assert.equal(deniedTools([{ type: "result", permission_denials: [{ tool_name: "Write" }, { tool_name: "Write" }] } as Event]), "permission denied: Write");
   assert.equal(deniedTools([{ type: "result" } as Event]), null);
+});
+
+test("the 5-hour window comes from the last rate limit event", () => {
+  const ev = (status: string, utilization: number): Event => ({ type: "rate_limit_event", rate_limit_info: { status, unifiedWindows: { five_hour: { utilization, resetsAt: 100, status } } } }) as Event;
+  assert.deepEqual(fiveHour([ev("allowed", 0.4), ev("allowed_warning", 0.9)]), { utilization: 0.9, resetsAt: 100, status: "allowed_warning" });
+  assert.equal(fiveHour([{ type: "result" } as Event]), null);
 });

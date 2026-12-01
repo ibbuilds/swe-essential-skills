@@ -36,6 +36,7 @@ export function trialBase(tmp: string = tmpdir(), root: string = ROOT): string {
 }
 const CASES = join(ROOT, "evals-shell");
 const RESULTS = join(CASES, "results");
+const QUOTA_FILE = join(trialBase(), "claude-five-hour.json");
 
 const USAGE = `Usage: node scripts/shell-trial.ts <case-glob> [options]
 
@@ -47,6 +48,9 @@ Options:
   --budget USD        max USD per agent run (default 2)
   --clean-home        run claude against a temporary config dir holding only your
                       credentials, so your user CLAUDE.md, rules and settings never load
+  --pause-at F        when the 5-hour usage window reaches this fraction, wait for it to
+                      reset before the next run (default 0.85); a rejected run stops the trial
+                      with exit code 3. The latest reading goes to <tmp>/claude-five-hour.json
   -h, --help          show this help`;
 
 type Fields = Record<string, unknown>;
@@ -209,8 +213,28 @@ function runClaude(prompt: string, meta: Fields, workdir: string, arm: string, o
   let error: string | null = null;
   if (proc.error) error = proc.error.message;
   else if (!events.some((event) => event.type === "result")) error = `no result event (exit ${proc.status}): ${(proc.stderr ?? "").trim().slice(0, 300)}`;
-  else error = deniedTools(events);
+  else error = fiveHour(events)?.status === "rejected" ? "rate limited: 5-hour window" : deniedTools(events);
   return { events, wallSeconds, error };
+}
+
+export type Quota = { utilization: number; resetsAt: number; status: string };
+
+// The 5-hour usage window as the last rate_limit_event of a run reports it.
+export function fiveHour(events: Event[]): Quota | null {
+  let quota: Quota | null = null;
+  for (const event of events) {
+    if (event.type !== "rate_limit_event") continue;
+    const info = (event as { rate_limit_info?: { status?: string; resetsAt?: number; rateLimitType?: string; unifiedWindows?: { five_hour?: { utilization?: number; resetsAt?: number; status?: string } } } }).rate_limit_info;
+    const window = info?.unifiedWindows?.five_hour;
+    if (window) quota = { utilization: window.utilization ?? 0, resetsAt: window.resetsAt ?? 0, status: window.status ?? "allowed" };
+    else if (info?.rateLimitType === "five_hour") quota = { utilization: info.status === "rejected" ? 1 : 0, resetsAt: info.resetsAt ?? 0, status: info.status ?? "allowed" };
+  }
+  return quota;
+}
+
+function sleepUntil(epochSeconds: number): void {
+  const ms = epochSeconds * 1000 - Date.now();
+  if (ms > 0) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 }
 
 // A refused allowed tool means the harness, not the skill, decided the run: mark it invalid.
@@ -366,6 +390,7 @@ export type Row = {
   turns: number | null;
   wallSeconds: number;
   cleanHome: boolean;
+  fiveHour: number | null;
   error: string | null;
   startedAt: string;
   graders: Record<string, boolean>;
@@ -384,6 +409,7 @@ function main(argv: string[]): number {
         "judge-model": { type: "string", default: "haiku" },
         budget: { type: "string", default: "2" },
         "clean-home": { type: "boolean", default: false },
+        "pause-at": { type: "string", default: "0.85" },
         help: { type: "boolean", short: "h", default: false },
       },
     });
@@ -399,7 +425,8 @@ function main(argv: string[]): number {
   const caseGlob = positionals[0];
   const runs = Number(values.runs);
   const budget = Number(values.budget);
-  if (!caseGlob || positionals.length > 1 || !Number.isInteger(runs) || runs < 1 || !Number.isFinite(budget)) {
+  const pauseAt = Number(values["pause-at"]);
+  if (!caseGlob || positionals.length > 1 || !Number.isInteger(runs) || runs < 1 || !Number.isFinite(budget) || !(pauseAt > 0 && pauseAt <= 1)) {
     console.error(USAGE);
     return 2;
   }
@@ -415,8 +442,9 @@ function main(argv: string[]): number {
   const cleanHome = values["clean-home"] ? makeCleanHome() : null;
   const options: TrialOptions = { model: values.model, judgeModel: values["judge-model"], budget, env: cleanHome?.env ?? {} };
   const summary: Row[] = [];
+  let stopped = false;
   try {
-    for (const name of cases) {
+    outer: for (const name of cases) {
       const caseDir = join(CASES, name);
       const [meta, prompt] = frontmatter(join(caseDir, "prompt.md"));
       const gradersDir = join(caseDir, "graders");
@@ -440,6 +468,8 @@ function main(argv: string[]): number {
           } finally {
             rmSync(workdir, { recursive: true, force: true });
           }
+          const quota = fiveHour(agent.events);
+          if (quota) writeFileSync(QUOTA_FILE, JSON.stringify({ ...quota, at: new Date().toISOString() }), "utf8");
           const verdictList = Object.values(verdicts);
           const metrics = metricsOf(agent.events);
           const row: Row = {
@@ -457,6 +487,7 @@ function main(argv: string[]): number {
             turns: metrics.turns,
             wallSeconds: Math.round(agent.wallSeconds * 10) / 10,
             cleanHome: cleanHome !== null,
+            fiveHour: quota?.utilization ?? null,
             error: agent.error,
             startedAt,
             graders: verdicts,
@@ -464,6 +495,15 @@ function main(argv: string[]): number {
           summary.push(row);
           console.log(JSON.stringify(row));
           writeFileSync(join(outDir, "summary.json"), JSON.stringify(summary, null, 2), "utf8");
+          if (quota?.status === "rejected") {
+            console.error(`5-hour window exhausted; resets ${new Date(quota.resetsAt * 1000).toISOString()}. Stopping.`);
+            stopped = true;
+            break outer;
+          }
+          if (quota && quota.utilization >= pauseAt) {
+            console.error(`5-hour window at ${Math.round(quota.utilization * 100)}%; pausing until ${new Date(quota.resetsAt * 1000).toISOString()}.`);
+            sleepUntil(quota.resetsAt + 60);
+          }
         }
       }
     }
@@ -472,7 +512,9 @@ function main(argv: string[]): number {
   }
   for (const name of cases) {
     for (const arm of arms) {
-      const rows = summary.filter((row) => row.case === name && row.arm === arm);
+      const all = summary.filter((row) => row.case === name && row.arm === arm);
+      const rows = all.filter((row) => row.error === null);
+      if (all.length > rows.length) console.log(`${name.padEnd(32)} ${arm.padEnd(8)} ${all.length - rows.length} run(s) excluded for errors`);
       if (rows.length === 0) continue;
       const mean = rows.reduce((sum, row) => sum + row.score, 0) / rows.length;
       const cost = rows.reduce((sum, row) => sum + (row.cost ?? 0) + row.judgeCost, 0);
@@ -480,7 +522,7 @@ function main(argv: string[]): number {
       console.log(`${name.padEnd(32)} ${arm.padEnd(8)} ${mean.toFixed(2)} (n=${rows.length}) $${cost.toFixed(2)} ${Math.round(seconds)}s/run`);
     }
   }
-  return 0;
+  return stopped ? 3 : 0;
 }
 
 if (import.meta.main) process.exitCode = main(process.argv.slice(2));

@@ -49,6 +49,19 @@ test("shell trials group by case and arm; a run passes only when every grader pa
   assert.match(markdown(rows), /\| tdd-behavior-1 \| shell trial \| opus \| with \| 1\/2 \| 0\.75 \| \+50 pp \| \$0\.42 \| 60 s \|/);
 });
 
+test("harness failures are left out instead of scored zero", () => {
+  const base = { case: "x-behavior-1", arm: "with", model: "opus", score: 0 };
+  const rows = shellRows([
+    { ...base, run: 1, score: 1, cost: 0.4, wallSeconds: 90 },
+    { ...base, run: 2, cost: 0, wallSeconds: 2, error: "rate limited: 5-hour window" },
+    { ...base, run: 3, cost: 0, wallSeconds: 2 },
+    { ...base, run: 4, cost: 0.3, wallSeconds: 80, error: "permission denied: Write" },
+  ]);
+  assert.equal(rows[0]?.passes, 1);
+  assert.equal(rows[0]?.meanScore, 1);
+  assert.match(markdown(rows), /\| 1\/1 \|/);
+});
+
 test("old shell results without timings show a dash", () => {
   const rows = shellRows([{ case: "done-behavior-1", arm: "with", run: 1, score: 1, cost: 0.23 }]);
   assert.equal(rows[0]?.model, "unknown");

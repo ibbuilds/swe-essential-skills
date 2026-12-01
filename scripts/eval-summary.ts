@@ -63,10 +63,16 @@ export function pluginRows(aggregate: Aggregate): Row[] {
   );
 }
 
-/** One row per case and arm from a shell-trial summary. A run passes when every grader passes and nothing errored. */
+/** A run the harness decided (rate limit, refused tool, no model call): it says nothing about the skill. */
+export function harnessFailure(r: ShellRun): boolean {
+  if (r.error && /^(rate limited|permission denied|no result event)/.test(r.error)) return true;
+  return r.cost === 0 && (r.wallSeconds ?? 0) < 10;
+}
+
+/** One row per case and arm from a shell-trial summary, without harness failures. A run passes when every grader passes and nothing errored. */
 export function shellRows(runs: ShellRun[]): Row[] {
   const groups = new Map<string, ShellRun[]>();
-  for (const r of runs) {
+  for (const r of runs.filter((run) => !harnessFailure(run))) {
     const key = `${r.case}\u0000${r.model ?? "unknown"}\u0000${r.arm}`;
     groups.set(key, [...(groups.get(key) ?? []), r]);
   }
