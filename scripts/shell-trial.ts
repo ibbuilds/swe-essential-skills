@@ -1,0 +1,469 @@
+// Run eval cases that need a shell, with and without this plugin, through headless `claude -p`.
+//
+// `claude plugin eval` refuses to grant Bash where it has no OS sandbox (native Windows).
+// This script runs the same case format on your machine instead, as you, in a temporary
+// directory built by the case's scaffold. Only run cases you wrote.
+//
+// Usage: node scripts/shell-trial.ts <case-glob> [--runs N] [--arms with,without]
+//                                    [--model M] [--budget USD] [--judge-model M] [--clean-home]
+//
+// Differences from `claude plugin eval`, so read results with care:
+// - Only project settings load (`--setting-sources project`); plugins and MCP servers from your
+//   settings do not. With --clean-home, `claude` also runs against a temporary config directory
+//   that holds only your credentials, so nothing from your user config directory can load.
+// - Graders supported: regex, tool_used, file_exists, llm, command. LLM graders get one judge vote.
+//   `command` runs `run:` with bash in the workdir (CASE_DIR = the case folder); exit 0 passes.
+// - `focus: trace` gives the judge a condensed transcript: each tool call, and the first
+//   lines of each result, in order.
+//
+// Results: evals-shell/results/<timestamp>/summary.json, one transcript per run, and one JSON line per run on stdout.
+import { spawnSync } from "node:child_process";
+import { copyFileSync, existsSync, globSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { homedir, tmpdir } from "node:os";
+import { delimiter, join, resolve } from "node:path";
+import { parseArgs } from "node:util";
+import { parseFrontmatter } from "./lint.ts";
+
+const ROOT = resolve(import.meta.dirname, "..");
+const CASES = join(ROOT, "evals-shell");
+const RESULTS = join(CASES, "results");
+
+const USAGE = `Usage: node scripts/shell-trial.ts <case-glob> [options]
+
+Options:
+  --runs N            runs per case and arm (default 1)
+  --arms A,B          arms to run: with, without (default with,without)
+  --model M           agent model (default opus)
+  --judge-model M     judge model for llm graders (default haiku)
+  --budget USD        max USD per agent run (default 2)
+  --clean-home        run claude against a temporary config dir holding only your
+                      credentials, so your user CLAUDE.md, rules and settings never load
+  -h, --help          show this help`;
+
+type Fields = Record<string, unknown>;
+export type Event = { type?: string; message?: { content?: unknown }; result?: string; [key: string]: unknown };
+type Block = { type?: string; name?: string; input?: unknown; text?: string; content?: unknown };
+
+export type Metrics = {
+  costUsd: number | null;
+  inputTokens: number | null;
+  outputTokens: number | null;
+  cacheReadTokens: number | null;
+  cacheCreationTokens: number | null;
+  turns: number | null;
+};
+
+// JSON the way Python's json.dumps writes it, so graders and judge input match the Python tool.
+export function dumps(value: unknown, options: { compact?: boolean; ascii?: boolean } = {}): string {
+  const sep = options.compact ? [",", ":"] : [", ", ": "];
+  const quoteString = (text: string): string => {
+    const json = JSON.stringify(text);
+    return options.ascii ? json.replace(/[\u0080-￿]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`) : json;
+  };
+  const walk = (v: unknown): string => {
+    if (typeof v === "string") return quoteString(v);
+    if (Array.isArray(v)) return `[${v.map(walk).join(sep[0])}]`;
+    if (v !== null && typeof v === "object") {
+      return `{${Object.entries(v).map(([k, x]) => `${quoteString(k)}${sep[1]}${walk(x)}`).join(sep[0])}}`;
+    }
+    return JSON.stringify(v) ?? "null";
+  };
+  return walk(value);
+}
+
+function frontmatter(path: string): [Fields, string] {
+  const [fields, , body] = parseFrontmatter(readFileSync(path, "utf8").replace(/\r\n/g, "\n"));
+  return [fields, body.trim()];
+}
+
+function fail(message: string): never {
+  console.error(message);
+  process.exit(1);
+}
+
+function findBash(): string {
+  const configured = process.env["SHELL_TRIAL_BASH"];
+  let bash = configured || undefined;
+  if (!bash) {
+    for (const dir of (process.env["PATH"] ?? "").split(delimiter).filter(Boolean)) {
+      const found = ["bash.exe", "bash"].map((name) => join(dir, name)).find((candidate) => existsSync(candidate));
+      if (found) {
+        bash = found;
+        break;
+      }
+    }
+  }
+  if (!bash || bash.toLowerCase().includes("system32")) fail("Git Bash not found; set SHELL_TRIAL_BASH to its bash.exe");
+  return bash;
+}
+
+/** Shell-style name matching (`*`, `?`, `[seq]`), case-insensitive on Windows like Python's fnmatch. */
+export function fnmatch(name: string, pattern: string): boolean {
+  let source = "";
+  for (let i = 0; i < pattern.length; i += 1) {
+    const c = pattern[i]!;
+    if (c === "*") source += ".*";
+    else if (c === "?") source += ".";
+    else if (c === "[") {
+      const close = pattern.indexOf("]", i + 2);
+      if (close === -1) source += "\\[";
+      else {
+        let set = pattern.slice(i + 1, close).replace(/\\/g, "\\\\");
+        if (set.startsWith("!")) set = `^${set.slice(1)}`;
+        source += `[${set}]`;
+        i = close;
+      }
+    } else source += c.replace(/[.+^${}()|\\/]/g, "\\$&");
+  }
+  return new RegExp(`^${source}$`, process.platform === "win32" ? "is" : "s").test(name);
+}
+
+function runScaffold(caseDir: string, workdir: string): void {
+  const script = join(caseDir, "scaffold.sh");
+  if (!existsSync(script)) return;
+  const proc = spawnSync(findBash(), [script], { cwd: workdir, encoding: "utf8" });
+  if (proc.status !== 0) throw new Error(`scaffold failed (${proc.status ?? proc.error?.message}): ${proc.stderr}`);
+}
+
+// A config directory that holds only the credentials, so the author's user CLAUDE.md, rules and settings cannot load.
+type CleanHome = { env: Record<string, string>; close: () => void };
+
+function makeCleanHome(): CleanHome {
+  const source = process.env["CLAUDE_CONFIG_DIR"] || join(homedir(), ".claude");
+  const credentials = join(source, ".credentials.json");
+  const dir = mkdtempSync(join(tmpdir(), "shell-trial-config-"));
+  const copy = join(dir, ".credentials.json");
+  let original = "";
+  if (existsSync(credentials)) {
+    original = readFileSync(credentials, "utf8");
+    copyFileSync(credentials, copy);
+  } else if (!process.env["ANTHROPIC_API_KEY"] && !process.env["CLAUDE_CODE_OAUTH_TOKEN"]) {
+    rmSync(dir, { recursive: true, force: true });
+    fail(`--clean-home needs file-based credentials (${credentials}) or ANTHROPIC_API_KEY; macOS Keychain logins are not supported`);
+  }
+  return {
+    env: { CLAUDE_CONFIG_DIR: dir },
+    close: () => {
+      // A token refresh inside the temporary copy rotates the refresh token; carry it back so the real login stays valid.
+      try {
+        if (original && existsSync(copy) && readFileSync(credentials, "utf8") === original) {
+          const refreshed = readFileSync(copy, "utf8");
+          if (refreshed !== original) writeFileSync(credentials, refreshed, "utf8");
+        }
+      } finally {
+        rmSync(dir, { recursive: true, force: true });
+      }
+    },
+  };
+}
+
+function parseEvents(stdout: string): Event[] {
+  const events: Event[] = [];
+  for (const line of stdout.split(/\r?\n/)) {
+    try {
+      const parsed: unknown = JSON.parse(line);
+      if (parsed !== null && typeof parsed === "object" && !Array.isArray(parsed)) events.push(parsed as Event);
+    } catch {
+      continue;
+    }
+  }
+  return events;
+}
+
+type AgentRun = { events: Event[]; wallSeconds: number; error: string | null };
+
+type TrialOptions = { model: string; judgeModel: string; budget: number; env: Record<string, string> };
+
+function runClaude(prompt: string, meta: Fields, workdir: string, arm: string, options: TrialOptions): AgentRun {
+  const allowed = (Array.isArray(meta["allowed_tools"]) ? meta["allowed_tools"] : []) as string[];
+  const tools = [...new Set([...allowed, "Bash", "PowerShell"])];
+  const args = [
+    "-p", prompt,
+    "--output-format", "stream-json", "--verbose",
+    "--no-session-persistence", "--setting-sources", "project", "--strict-mcp-config",
+    "--max-turns", String(meta["max_turns"] ?? 30),
+    "--max-budget-usd", String(options.budget),
+    "--allowedTools", tools.join(","),
+    "--model", options.model,
+  ];
+  if (arm === "with") args.push("--plugin-dir", ROOT);
+  const started = Date.now();
+  const proc = spawnSync("claude", args, {
+    cwd: workdir,
+    encoding: "utf8",
+    timeout: Number(meta["timeout_seconds"] ?? 600) * 1000,
+    maxBuffer: 1 << 30,
+    env: { ...process.env, ...options.env },
+  });
+  const wallSeconds = (Date.now() - started) / 1000;
+  const events = parseEvents(proc.stdout ?? "");
+  let error: string | null = null;
+  if (proc.error) error = proc.error.message;
+  else if (!events.some((event) => event.type === "result")) error = `no result event (exit ${proc.status}): ${(proc.stderr ?? "").trim().slice(0, 300)}`;
+  return { events, wallSeconds, error };
+}
+
+export function toolCalls(events: Event[]): Block[] {
+  const calls: Block[] = [];
+  for (const event of events) {
+    const content = event.message?.content;
+    if (event.type !== "assistant" || !Array.isArray(content)) continue;
+    for (const block of content as Block[]) if (block && block.type === "tool_use") calls.push(block);
+  }
+  return calls;
+}
+
+export function traceText(events: Event[]): string {
+  return events.map((event) => JSON.stringify(event)).join("\n");
+}
+
+export function condensed(events: Event[]): string {
+  const lines: string[] = [];
+  for (const event of events) {
+    const content = event.message?.content;
+    if (!Array.isArray(content)) continue;
+    for (const block of content as Block[]) {
+      if (block.type === "tool_use") {
+        lines.push(`CALL ${block.name}: ${dumps(block.input).slice(0, 600)}`);
+      } else if (block.type === "tool_result") {
+        let body: unknown = block.content;
+        if (Array.isArray(body)) body = body.map((part) => (part && typeof part === "object" ? ((part as Block).text ?? "") : "")).join(" ");
+        const text = body === null || body === undefined ? "None" : String(body);
+        lines.push(`RESULT: ${text.split(/\r\n|\r|\n/).slice(0, 15).join("\n  ").slice(0, 1200)}`);
+      } else if (block.type === "text" && event.type === "assistant") {
+        lines.push(`SAYS: ${(block.text ?? "").slice(0, 800)}`);
+      }
+    }
+  }
+  return lines.join("\n");
+}
+
+export function lastMessage(events: Event[]): string {
+  for (const event of [...events].reverse()) if (event.type === "result") return event.result || "";
+  return "";
+}
+
+/** Cost, token and turn counts from the final `result` event of a stream-json run. */
+export function metricsOf(events: Event[]): Metrics {
+  const result = [...events].reverse().find((event) => event.type === "result");
+  const usage = (result?.["usage"] ?? {}) as Record<string, unknown>;
+  const num = (value: unknown): number | null => (typeof value === "number" ? value : null);
+  return {
+    costUsd: num(result?.["total_cost_usd"]),
+    inputTokens: num(usage["input_tokens"]),
+    outputTokens: num(usage["output_tokens"]),
+    cacheReadTokens: num(usage["cache_read_input_tokens"]),
+    cacheCreationTokens: num(usage["cache_creation_input_tokens"]),
+    turns: num(result?.["num_turns"]),
+  };
+}
+
+function targetText(target: unknown, events: Event[], workdir: string): string {
+  if (target !== null && typeof target === "object" && (target as Fields)["source"] === "file") {
+    const path = join(workdir, String((target as Fields)["path"]));
+    return existsSync(path) && statSync(path).isFile() ? readFileSync(path, "utf8") : "";
+  }
+  if (target === "trace") return traceText(events);
+  return lastMessage(events);
+}
+
+type Judgement = { pass: boolean; costUsd: number };
+
+function judge(criteria: string, evidence: string, model: string, env: Record<string, string>): Judgement {
+  const prompt =
+    "You grade an AI coding agent's run. Apply the criteria strictly to the evidence. " +
+    "Answer with one word on the last line: PASS or FAIL.\n\n" +
+    `<criteria>\n${criteria}\n</criteria>\n\n<evidence>\n${evidence.slice(-60000)}\n</evidence>`;
+  const proc = spawnSync(
+    "claude",
+    ["-p", "--model", model, "--no-session-persistence", "--setting-sources", "project", "--strict-mcp-config", "--max-turns", "1", "--output-format", "json"],
+    { input: prompt, encoding: "utf8", timeout: 180_000, maxBuffer: 1 << 28, env: { ...process.env, ...env } },
+  );
+  let text = proc.stdout ?? "";
+  let costUsd = 0;
+  try {
+    const parsed = JSON.parse(text) as { result?: unknown; total_cost_usd?: unknown };
+    text = typeof parsed.result === "string" ? parsed.result : "";
+    if (typeof parsed.total_cost_usd === "number") costUsd = parsed.total_cost_usd;
+  } catch {
+    // not JSON: grade the raw output
+  }
+  const words = text.match(/\b(PASS|FAIL)\b/g);
+  return { pass: !!words && words[words.length - 1] === "PASS", costUsd };
+}
+
+function grade(grader: string, events: Event[], workdir: string, judgeModel: string, env: Record<string, string>): Judgement {
+  const [fields, body] = frontmatter(grader);
+  const kind = fields["type"];
+  const plain = (pass: boolean): Judgement => ({ pass, costUsd: 0 });
+  if (kind === "regex") {
+    const text = targetText(fields["target"] ?? "last_message", events, workdir);
+    const flags = String(fields["flags"] ?? "").includes("i") ? "im" : "m";
+    const found = new RegExp(String(fields["pattern"]), flags).test(text);
+    return plain(fields["match"] === "not_contains" ? !found : found);
+  }
+  if (kind === "tool_used") {
+    const pattern = new RegExp(String(fields["input_match"] ?? ""));
+    const hits = toolCalls(events).filter((call) => call.name === fields["tool"] && pattern.test(dumps(call.input, { compact: true, ascii: true }))).length;
+    return plain(Number(fields["min"] ?? 1) <= hits && hits <= Number(fields["max"] ?? 1e9));
+  }
+  if (kind === "file_exists") {
+    const exists = globSync(String(fields["path"]), { cwd: workdir }).length > 0;
+    return plain(fields["exists"] === false ? !exists : exists);
+  }
+  if (kind === "llm") {
+    const focus = fields["focus"] ?? "last_message";
+    const evidence = focus === "trace" ? condensed(events) : targetText(focus, events, workdir);
+    return judge(body, evidence, judgeModel, env);
+  }
+  if (kind === "command") {
+    const caseDir = resolve(grader, "..", "..").replace(/\\/g, "/");
+    const proc = spawnSync(findBash(), ["-c", String(fields["run"])], {
+      cwd: workdir,
+      encoding: "utf8",
+      timeout: 300_000,
+      env: { ...process.env, CASE_DIR: caseDir },
+    });
+    return plain(proc.status === 0);
+  }
+  throw new Error(`${grader}: unsupported grader type ${String(kind)}`);
+}
+
+function timestamp(date: Date): string {
+  const pad = (n: number): string => String(n).padStart(2, "0");
+  return `${date.getFullYear()}${pad(date.getMonth() + 1)}${pad(date.getDate())}T${pad(date.getHours())}${pad(date.getMinutes())}${pad(date.getSeconds())}`;
+}
+
+export type Row = {
+  case: string;
+  arm: string;
+  run: number;
+  model: string;
+  score: number;
+  cost: number | null;
+  judgeCost: number;
+  inputTokens: number | null;
+  outputTokens: number | null;
+  cacheReadTokens: number | null;
+  cacheCreationTokens: number | null;
+  turns: number | null;
+  wallSeconds: number;
+  cleanHome: boolean;
+  error: string | null;
+  startedAt: string;
+  graders: Record<string, boolean>;
+};
+
+function main(argv: string[]): number {
+  let parsed;
+  try {
+    parsed = parseArgs({
+      args: argv,
+      allowPositionals: true,
+      options: {
+        runs: { type: "string", default: "1" },
+        arms: { type: "string", default: "with,without" },
+        model: { type: "string", default: "opus" },
+        "judge-model": { type: "string", default: "haiku" },
+        budget: { type: "string", default: "2" },
+        "clean-home": { type: "boolean", default: false },
+        help: { type: "boolean", short: "h", default: false },
+      },
+    });
+  } catch (error) {
+    console.error(`${(error as Error).message}\n\n${USAGE}`);
+    return 2;
+  }
+  const { values, positionals } = parsed;
+  if (values.help) {
+    console.log(USAGE);
+    return 0;
+  }
+  const caseGlob = positionals[0];
+  const runs = Number(values.runs);
+  const budget = Number(values.budget);
+  if (!caseGlob || positionals.length > 1 || !Number.isInteger(runs) || runs < 1 || !Number.isFinite(budget)) {
+    console.error(USAGE);
+    return 2;
+  }
+  const arms = values.arms.split(",");
+
+  const cases = readdirSync(CASES)
+    .sort()
+    .filter((name) => name !== "results" && statSync(join(CASES, name)).isDirectory() && fnmatch(name, caseGlob));
+  if (cases.length === 0) fail(`no case in ${CASES} matches ${caseGlob}`);
+
+  const outDir = join(RESULTS, timestamp(new Date()));
+  mkdirSync(outDir, { recursive: true });
+  const cleanHome = values["clean-home"] ? makeCleanHome() : null;
+  const options: TrialOptions = { model: values.model, judgeModel: values["judge-model"], budget, env: cleanHome?.env ?? {} };
+  const summary: Row[] = [];
+  try {
+    for (const name of cases) {
+      const caseDir = join(CASES, name);
+      const [meta, prompt] = frontmatter(join(caseDir, "prompt.md"));
+      const gradersDir = join(caseDir, "graders");
+      const graders = existsSync(gradersDir) ? readdirSync(gradersDir).sort().filter((file) => file.endsWith(".md")) : [];
+      for (const arm of arms) {
+        for (let run = 1; run <= runs; run += 1) {
+          const workdir = mkdtempSync(join(tmpdir(), "shell-trial-"));
+          const startedAt = new Date().toISOString();
+          let agent: AgentRun;
+          const verdicts: Record<string, boolean> = {};
+          let judgeCost = 0;
+          try {
+            runScaffold(caseDir, workdir);
+            agent = runClaude(prompt, meta, workdir, arm, options);
+            writeFileSync(join(outDir, `${name}-${arm}-${run}.jsonl`), traceText(agent.events), "utf8");
+            for (const file of graders) {
+              const verdict = grade(join(gradersDir, file), agent.events, workdir, options.judgeModel, options.env);
+              verdicts[file.slice(0, -".md".length)] = verdict.pass;
+              judgeCost += verdict.costUsd;
+            }
+          } finally {
+            rmSync(workdir, { recursive: true, force: true });
+          }
+          const verdictList = Object.values(verdicts);
+          const metrics = metricsOf(agent.events);
+          const row: Row = {
+            case: name,
+            arm,
+            run,
+            model: options.model,
+            score: verdictList.length ? verdictList.filter(Boolean).length / verdictList.length : 0,
+            cost: metrics.costUsd,
+            judgeCost,
+            inputTokens: metrics.inputTokens,
+            outputTokens: metrics.outputTokens,
+            cacheReadTokens: metrics.cacheReadTokens,
+            cacheCreationTokens: metrics.cacheCreationTokens,
+            turns: metrics.turns,
+            wallSeconds: Math.round(agent.wallSeconds * 10) / 10,
+            cleanHome: cleanHome !== null,
+            error: agent.error,
+            startedAt,
+            graders: verdicts,
+          };
+          summary.push(row);
+          console.log(JSON.stringify(row));
+          writeFileSync(join(outDir, "summary.json"), JSON.stringify(summary, null, 2), "utf8");
+        }
+      }
+    }
+  } finally {
+    cleanHome?.close();
+  }
+  for (const name of cases) {
+    for (const arm of arms) {
+      const rows = summary.filter((row) => row.case === name && row.arm === arm);
+      if (rows.length === 0) continue;
+      const mean = rows.reduce((sum, row) => sum + row.score, 0) / rows.length;
+      const cost = rows.reduce((sum, row) => sum + (row.cost ?? 0) + row.judgeCost, 0);
+      const seconds = rows.reduce((sum, row) => sum + row.wallSeconds, 0) / rows.length;
+      console.log(`${name.padEnd(32)} ${arm.padEnd(8)} ${mean.toFixed(2)} (n=${rows.length}) $${cost.toFixed(2)} ${Math.round(seconds)}s/run`);
+    }
+  }
+  return 0;
+}
+
+if (import.meta.main) process.exitCode = main(process.argv.slice(2));
