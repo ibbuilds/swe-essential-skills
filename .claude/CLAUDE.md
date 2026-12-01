@@ -19,11 +19,13 @@ This repository is a Claude Code plugin. Skills live in `skills/<name>/SKILL.md`
 ## Checks
 
 ```sh
-python scripts/lint_skills.py
-python -m unittest discover -s tests
-claude plugin validate . --strict
+npm run typecheck
+npm test
+npm run lint
+npm run validate
 claude plugin eval . --case <case> --runs 3 --scaffold --allow-tools Edit Write --trust-plugin --no-publish --max-cost-usd 5
-python scripts/shell_trial.py <case-glob> --runs 3
+npm run trial -- <case-glob> --runs 3 [--clean-home]
+npm run eval:summary
 ```
 
 `claude plugin eval` runs a no-plugin baseline arm by default; pass `--ablation none` for trigger-only runs. Edit and Write are gated: without `--allow-tools Edit Write` every edit is refused and file graders fail in both arms. LLM graders on `focus: trace` see raw JSON and misjudge long runs; prefer `last_message`, a regex on the trace, or `target: { source: file, path: ... }`. `focus: files` shows only new files, not edits to existing ones; LLM graders reject `target`, so check edited files with a regex grader. Shell trials load your user `CLAUDE.md` in both arms and also accept `type: command` graders (a script run in the workdir, `CASE_DIR` set to the case folder), which is how hidden tests and mutants check outcomes. Cases where Claude already passes without a skill stay tagged `baseline-only`, as the evidence for not building that skill. Trigger cases run in an empty folder without edit tools: their quality graders must accept a plan, or they measure the sandbox instead of the skill.
