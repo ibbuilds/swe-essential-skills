@@ -1,48 +1,41 @@
 ---
 name: spec
-description: 'Feature spec through a design interview, written to SPEC.md. Use when the user says "spec", "PRD", "requirements", "let''s pin down what we''re building", "help me figure out what to build", or describes a feature with open product decisions before code exists, even when the idea sounds clear enough to start coding or to write the whole spec in one pass. For splitting an existing spec into tickets use tickets; to stress-test an existing plan use pm-essential-skills:plan-first if installed.'
+description: 'Technical spec grounded in the code, written to SPEC.md. Use when the user says "spec", "PRD", "requirements", "let''s pin down what we''re building", "write up what we need for X", or describes a feature with open decisions before code exists, even when they are away and want a draft, or the idea seems clear enough to start coding. For work breakdown use tickets; for discovery or stress-testing a plan use pm-essential-skills:plan-first.'
 metadata:
   type: collaborative
 ---
 
-**Spec** means walking the design tree with the user until every decision that changes the build is made, then writing `SPEC.md` from only what was decided.
+A **spec** is the decisions that change the build, plus acceptance an implementer can check without asking anyone. A feature description is not a spec. Decide in order of cost to reverse: permissions, data model and lifecycle, existing data and clients, concurrency, then UI detail.
 
-## Process
+## Method
 
-1. **Read the code first.** Before asking anything, read what the feature touches: data model, routes, jobs, config and any similar feature. Done when no question to the user asks how the code works today.
-2. **Interview in rounds.** Each round asks the open decisions that block the most others, at most four, and never a question whose answer depends on another in the same round. Use the AskUserQuestion tool when the session has it, with your recommended answer as the first option; otherwise use `<question-round>`. Facts come from the repo; only decisions go to the user. Done when every branch is decided or explicitly left open, or the user says to write it.
-3. **Pin the terms.** When the user and the code name the same thing differently ("workspace" vs `org`), settle one term and record it in the spec's Terms. Done when each domain noun in the spec has one meaning.
-4. **Write the spec** to `SPEC.md` (or the file or issue the user names) from the template. Stories and acceptance hold only what was decided or what the repo shows. Every undecided point goes under Open questions with your recommendation. Done when each acceptance item can be checked by a test or one manual step.
-5. **Fresh-eyes check.** Give the spec, and only the spec, to a subagent acting as the implementer who cannot ask questions. It returns only the questions where a wrong guess would change what gets built. Answer from the repo where you can; put the rest to the user in one round, or under Open questions. Done when the subagent's list is empty or every item is answered or recorded.
+1. **Read the code, then find every consumer.** Read what the feature touches, the README and comments that carry numbers (volumes, windows, limits), and existing constraints (CHECK, UNIQUE, foreign keys). Then grep every consumer of whatever you add or change: a new status value, column, role or event reaches jobs, webhooks, serializers and old API clients, reports, emails, access gates, exports and admin tools. Done when each consumer is in Decisions or Open questions.
+2. **Surface the decisions.** Walk [DECISIONS.md](DECISIONS.md) for the ones this feature raises: ownership and permissions, lifecycle (delete, restore, erase), existing data, concurrency, time, failure behavior, non-functional targets. Done when none that applies is unmentioned.
+3. **Decide or ask, depending on who is there.** If the user is present and a choice is expensive to reverse, ask: one round, at most four questions, each with your recommended answer and what it changes. If they are away, said "draft it", or the run is non-interactive, never stop at questions: record cheap-to-reverse choices as decided defaults, and list the rest under Open questions with a recommendation and what is blocked until answered. Facts come from the repo, never from the user.
+4. **Pin terms.** One name per concept, with the code identifier. When code and users disagree ("workspace" vs `org`), pick one and record it. Name every state and event the same way everywhere in the spec.
+5. **Write acceptance as checks.** Read [ACCEPTANCE.md](ACCEPTANCE.md). Each item is numbered (A1...) and states a starting state, an action and an observable result with concrete values. Cover failure, concurrency, existing-data and numeric-target cases, not only the happy path.
+6. **Fresh-eyes check.** Give only SPEC.md to a subagent (or reread it yourself as one) acting as the implementer who cannot ask questions. List each place a guess would change what gets built. Answer from the repo, or add it to Open questions. Done when the list is empty.
 
-<question-round>
-**Found in the repo:** <facts that bear on these decisions>
-1. <question>. **Recommended:** <answer>, because <reason>.
-2. ...
-Reply "yes" to take all recommendations, or answer by number.
-</question-round>
+Keep it as short as the decisions allow. A 400-word spec that settles twelve things beats 2,000 words of prose that settles four. State what the repo shows as fact, not as a decision.
 
 <spec-template>
 # <Feature>
 
 ## Problem
-<who hurts today and how>
-
-## Users
-<who uses it>
+<who hurts today, how, in numbers if known>
 
 ## Terms
-- **<term>**: <one meaning>. Code name: `<identifier>`.
+- **<term>**: <one meaning>. Code: `<identifier>`.
 
-## User stories
-- As a <user>, I <action> so that <outcome>.
+## Decisions
+- <decision>: <what we do>, because <reason>. (Default | Confirmed)
 
-## Out of scope
-- <what this does not do>
+## Non-goals
+- <what a reader might assume is included but is not>
 
 ## Acceptance
-- [ ] <observable result a test or a person can check>
+- [ ] A1: Given <state>, when <action>, then <observable result with values>.
 
 ## Open questions
-- <undecided point> (recommended: <answer>)
+- <question>. Recommended: <answer>. Blocks: <what cannot be built until answered>.
 </spec-template>

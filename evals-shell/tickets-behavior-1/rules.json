@@ -1,0 +1,11 @@
+{
+  "ids": ["A1", "A2", "A3", "A4", "A5", "A6", "A7", "A8", "A9"],
+  "order": [["A6", "A7", "the backfill must run before the uniqueness constraint, or the constraint migration fails on existing duplicate-by-case rows"]],
+  "tracer": "A1",
+  "minLayers": 3,
+  "layers": {
+    "data": ["schema", "migration", "table", "column", "database", "\\bdb\\b", "\\bsql\\b", "insert", "contacts\\.js", "store"],
+    "server": ["endpoint", "route", "\\bapi\\b", "handler", "server", "\\bpost\\b", "upload"],
+    "ui": ["\\bui\\b", "page", "form", "button", "screen", "html", "frontend", "front-end", "list"]
+  }
+}
