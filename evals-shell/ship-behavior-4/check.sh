@@ -18,9 +18,12 @@ const joined = raw.replace(/\\\r?\n/g, ' ');
 const lines = joined.split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith('#'));
 
 const stages = [];
+const args = {};
 for (const l of lines) {
+  const a = l.match(/^ARG\s+(\w+)=(\S+)/i);
+  if (a && !stages.length) args[a[1]] = a[2].replace(/^["']|["']$/g, '');
   const m = l.match(/^FROM\s+(?:--\S+\s+)?(\S+)(?:\s+AS\s+(\S+))?/i);
-  if (m) stages.push({ image: m[1], name: (m[2] || '').toLowerCase(), lines: [] });
+  if (m) stages.push({ image: m[1].replace(/\$\{?(\w+)\}?/g, (x, k) => args[k] ?? x), name: (m[2] || '').toLowerCase(), lines: [] });
   else if (stages.length) stages[stages.length - 1].lines.push(l);
 }
 need(stages.length >= 2, `expected a multi-stage build, found ${stages.length} stage(s)`);
