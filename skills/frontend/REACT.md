@@ -44,6 +44,7 @@ Check the installed versions in the lockfile and the official docs before relyin
 
 - Measure first with React DevTools Profiler or the "Highlight updates" overlay. If the React Compiler is enabled, hand-written `memo`, `useMemo` and `useCallback` are mostly redundant.
 - Typical real causes, in order: state held too high in the tree, a new context value object each render, a component defined inside another component (it remounts every render and loses state), index keys on reorderable lists, rendering thousands of rows without virtualization.
+- Error boundaries only catch render errors. Event-handler and async errors need an explicit route into state.
 - Derive values in render rather than `useEffect` plus `setState`. Reset state with a `key`. Put interaction logic in the handler, not an effect watching state.
 - Use `startTransition` or `useDeferredValue` to keep typing responsive while a heavy list updates. Functional `setState` keeps callbacks stable. Pass a function to `useState` for expensive initial values.
 - `{count && <X/>}` renders `0`. Use a ternary or a boolean.
