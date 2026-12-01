@@ -20,11 +20,20 @@
 import { spawnSync } from "node:child_process";
 import { copyFileSync, existsSync, globSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
-import { delimiter, join, resolve } from "node:path";
+import { delimiter, isAbsolute, join, relative, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { parseFrontmatter } from "./lint.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
+
+// Trial folders must sit outside the plugin: Claude Code refuses writes inside a loaded --plugin-dir,
+// which would fail every edit in the with arm only. Claude Code can point TMP into the repo, so fall back.
+export function trialBase(tmp: string = tmpdir(), root: string = ROOT): string {
+  const rel = relative(root, tmp);
+  const inside = rel === "" || (!rel.startsWith("..") && !isAbsolute(rel));
+  if (!inside) return tmp;
+  return process.platform === "win32" ? join(homedir(), "AppData", "Local", "Temp") : "/tmp";
+}
 const CASES = join(ROOT, "evals-shell");
 const RESULTS = join(CASES, "results");
 
@@ -131,7 +140,7 @@ type CleanHome = { env: Record<string, string>; close: () => void };
 function makeCleanHome(): CleanHome {
   const source = process.env["CLAUDE_CONFIG_DIR"] || join(homedir(), ".claude");
   const credentials = join(source, ".credentials.json");
-  const dir = mkdtempSync(join(tmpdir(), "shell-trial-config-"));
+  const dir = mkdtempSync(join(trialBase(), "shell-trial-config-"));
   const copy = join(dir, ".credentials.json");
   let original = "";
   if (existsSync(credentials)) {
@@ -200,7 +209,15 @@ function runClaude(prompt: string, meta: Fields, workdir: string, arm: string, o
   let error: string | null = null;
   if (proc.error) error = proc.error.message;
   else if (!events.some((event) => event.type === "result")) error = `no result event (exit ${proc.status}): ${(proc.stderr ?? "").trim().slice(0, 300)}`;
+  else error = deniedTools(events);
   return { events, wallSeconds, error };
+}
+
+// A refused allowed tool means the harness, not the skill, decided the run: mark it invalid.
+export function deniedTools(events: Event[]): string | null {
+  const result = events.find((event) => event.type === "result") as { permission_denials?: { tool_name?: string }[] } | undefined;
+  const names = [...new Set((result?.permission_denials ?? []).map((denial) => denial.tool_name ?? "?"))];
+  return names.length ? `permission denied: ${names.join(", ")}` : null;
 }
 
 export function toolCalls(events: Event[]): Block[] {
@@ -406,7 +423,7 @@ function main(argv: string[]): number {
       const graders = existsSync(gradersDir) ? readdirSync(gradersDir).sort().filter((file) => file.endsWith(".md")) : [];
       for (const arm of arms) {
         for (let run = 1; run <= runs; run += 1) {
-          const workdir = mkdtempSync(join(tmpdir(), "shell-trial-"));
+          const workdir = mkdtempSync(join(trialBase(), "shell-trial-"));
           const startedAt = new Date().toISOString();
           let agent: AgentRun;
           const verdicts: Record<string, boolean> = {};

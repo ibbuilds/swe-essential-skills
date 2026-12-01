@@ -47,6 +47,18 @@ You don't call the skills yourself. Each one starts when your request or Claude'
 - **Starts when:** you ask to refactor or clean up code, or ask what is worth refactoring.
 - **Result:** behavior pinned by tests first, small steps kept green, and any requested behavior change done separately. "What should we refactor" gets a ranked list based on churn and design evidence.
 
+**`backend`** keeps services and APIs correct for the callers you did not plan for.
+- **Starts when:** you add or change an endpoint, webhook handler, queue consumer, job, outbound call, rate limit, error format, pagination or a shipped API contract.
+- **Result:** tenant-scoped queries, 4xx for bad input, idempotent and order-safe message handling, timeouts and one retry owner, additive contract changes, and tests that exercise those failure paths.
+
+**`database`** makes schema, query and migration changes hold at real size and under concurrent traffic.
+- **Starts when:** you add a column, write a migration or backfill, fix N+1 or a race, or touch locks, pooling, RLS or restores.
+- **Result:** checks and writes done in one statement, expand/backfill/contract migrations that the old app version survives, and plans read on production-sized data.
+
+**`security`** builds code so the exploit input fails and the legitimate input still works.
+- **Starts when:** you build login, sessions, URL fetchers, webhooks, uploads, file paths, HTML output, secrets handling, PII, LLM tools or AI steps in CI, or ask for a threat model.
+- **Result:** each attacker-controlled input mapped to its sink and control, authority taken from the server, and the attack written as a test. Reviewing a diff stays with the built-in `/security-review`.
+
 **`perf`** makes things faster with numbers, not guesses.
 - **Starts when:** something is slow, too big or uses too much memory.
 - **Result:** a baseline with its noise range, a profile that finds the real cost, one change at a time, and each change kept or reverted based on before and after numbers.
