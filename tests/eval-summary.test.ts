@@ -87,3 +87,18 @@ test("collect reads both result kinds, keeps the latest run per case and skips r
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+test("collect keeps the latest run per arm, so a re-run of one arm keeps the other arm's baseline", () => {
+  const root = mkdtempSync(join(tmpdir(), "eval-summary-test-"));
+  try {
+    for (const dir of ["evals-shell/c-behavior-1", "shell/20261201T000000", "shell/20261202T000000", "shell/20261203T000000"]) mkdirSync(join(root, dir), { recursive: true });
+    const trial = (arm: string, score: number, startedAt: string) => ({ case: "c-behavior-1", arm, run: 1, model: "opus", score, cost: 0.1, startedAt });
+    writeFileSync(join(root, "shell/20261201T000000/summary.json"), JSON.stringify([trial("with", 0, "2026-12-01T00:00:00Z"), trial("without", 0, "2026-12-01T00:01:00Z")]));
+    writeFileSync(join(root, "shell/20261202T000000/summary.json"), JSON.stringify([trial("without", 1, "2026-12-02T00:00:00Z")]));
+    writeFileSync(join(root, "shell/20261203T000000/summary.json"), JSON.stringify([trial("with", 1, "2026-12-03T00:00:00Z")]));
+    const rows = collect([join(root, "shell")], root);
+    assert.deepEqual(rows.map((r) => [r.arm, r.passes]).sort(), [["with", 1], ["without", 1]]);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});

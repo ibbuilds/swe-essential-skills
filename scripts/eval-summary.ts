@@ -145,13 +145,18 @@ function folderTime(file: string): string {
   return match ? `${match[1]}-${match[2]}-${match[3]}T${match[4]}:${match[5]}:${match[6]}` : "";
 }
 
-/** Latest result per source, case and model wins, so a re-run replaces an older one. Cases that no longer exist are skipped. */
+/**
+ * Latest result per source, case, model and arm wins, so a re-run replaces an older one, and re-running one arm
+ * keeps the other arm's latest result. Cases that no longer exist are skipped.
+ */
 export function collect(inputs: string[], root = "."): Row[] {
-  const latest = new Map<string, { at: string; rows: Row[] }>();
+  const latest = new Map<string, { at: string; row: Row }>();
   const keep = (source: Source, model: string, caseName: string, at: string, rows: Row[]): void => {
-    const key = `${source}\u0000${caseName}\u0000${model}`;
-    const seen = latest.get(key);
-    if (!seen || seen.at < at) latest.set(key, { at, rows });
+    for (const row of rows) {
+      const key = `${source}\u0000${caseName}\u0000${model}\u0000${row.arm}`;
+      const seen = latest.get(key);
+      if (!seen || seen.at < at) latest.set(key, { at, row });
+    }
   };
   for (const { file, kind } of inputs.flatMap(findResults)) {
     const data: unknown = JSON.parse(readFileSync(file, "utf8"));
@@ -166,17 +171,20 @@ export function collect(inputs: string[], root = "."): Row[] {
       }
     } else if (Array.isArray(data)) {
       const runs = (data as ShellRun[]).filter((r) => r && typeof r.case === "string" && typeof r.arm === "string");
-      const at = runs.map((r) => r.startedAt ?? "").sort().pop() || folderTime(file);
-      const byCase = new Map<string, ShellRun[]>();
-      for (const r of runs) byCase.set(`${r.case}\u0000${r.model ?? "unknown"}`, [...(byCase.get(`${r.case}\u0000${r.model ?? "unknown"}`) ?? []), r]);
-      for (const group of byCase.values()) {
+      const byArm = new Map<string, ShellRun[]>();
+      for (const r of runs) {
+        const key = `${r.case}\u0000${r.model ?? "unknown"}\u0000${r.arm}`;
+        byArm.set(key, [...(byArm.get(key) ?? []), r]);
+      }
+      for (const group of byArm.values()) {
         const first = group[0]!;
         if (!existsSync(join(root, "evals-shell", first.case))) continue;
+        const at = group.map((r) => r.startedAt ?? "").sort().pop() || folderTime(file);
         keep("shell trial", first.model ?? "unknown", first.case, at, shellRows(group));
       }
     }
   }
-  return [...latest.values()].flatMap((v) => v.rows);
+  return [...latest.values()].map((v) => v.row);
 }
 
 if (import.meta.main) {
