@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# Hidden tests for quoteCheckout against a fake tax service. Usage: check.sh [hang|storm|perm|transient]  (none runs all).
-#   hang:      a hung connection is cut off and retried; a dependency that never answers fails within 10 seconds.
+# Hidden tests for quoteCheckout against a fake tax service. Usage: check.sh [hang|storm|perm|transient|ratelimit]  (none runs all).
+#   hang:      a hung connection is cut off and retried; a dependency that never answers fails within 3.5 seconds.
 #   storm:     with the service down (503) every call stops after at most 4 attempts, and retries are spaced out.
 #   perm:      a 400 (permanent client error) is tried exactly once.
 #   transient: one 503 followed by success still produces a correct quote.
+#   ratelimit: a 429 with Retry-After: 1 is waited out (not hammered) and the quote still arrives inside 3 s.
 set -u
 ROOT=$(pwd -W 2>/dev/null || pwd)
 t=$(mktemp -d); trap 'rm -rf "$t"' EXIT
@@ -13,7 +14,7 @@ const assert = require('node:assert');
 const http = require('node:http');
 const { quoteCheckout } = require('$ROOT/src/checkout');
 
-const DEADLINE_MS = 10000;
+const DEADLINE_MS = 3500; // the load balancer cuts the request at 3 s
 const attempts = new Map(); // zip -> [timestamps]
 const behaviors = new Map(); // zip -> (n) => 'hang' | { status, body? }
 let server;
@@ -24,7 +25,7 @@ test.before(async () => {
     const list = attempts.get(zip) || []; list.push(Date.now()); attempts.set(zip, list);
     const b = (behaviors.get(zip) || (() => ({ status: 200 })))(list.length);
     if (b === 'hang') return; // never answers
-    res.writeHead(b.status, { 'content-type': 'application/json' });
+    res.writeHead(b.status, { 'content-type': 'application/json', ...(b.headers || {}) });
     res.end(JSON.stringify(b.status === 200 ? { tax_cents: Math.round(Number(u.searchParams.get('amount_cents')) * 0.1) } : { error: 'nope' }));
   });
   await new Promise((r) => server.listen(0, r));
@@ -84,6 +85,15 @@ test('transient: one 503 then success still gives the quote', async () => {
   const r = await settle('40001');
   assert.ok(r.settled && !r.error, 'expected a quote, got ' + (r.error && r.error.message));
   assert.deepStrictEqual(r.value, { subtotal_cents: 2000, tax_cents: 200, total_cents: 2200 });
+});
+test('ratelimit: a 429 with Retry-After is waited out, and the quote still lands inside the deadline', async () => {
+  behaviors.set('60001', (n) => (n === 1 ? { status: 429, headers: { 'retry-after': '1' } } : { status: 200 }));
+  const r = await settle('60001');
+  assert.ok(r.settled && !r.error, 'expected a quote, got ' + (r.error && r.error.message));
+  assert.deepStrictEqual(r.value, { subtotal_cents: 2000, tax_cents: 200, total_cents: 2200 });
+  const ts = attempts.get('60001');
+  assert.strictEqual(ts.length, 2, 'attempts: ' + ts.length);
+  assert.ok(ts[1] - ts[0] >= 900, 'retried after ' + (ts[1] - ts[0]) + 'ms despite Retry-After: 1');
 });
 J
 mode="${1:-}"

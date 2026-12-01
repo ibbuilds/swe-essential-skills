@@ -19,8 +19,42 @@ const { createAccount, getBalance } = require('$ROOT/src/accounts');
 db.migrate();
 
 let server, base, seq = 0;
-test.before(() => { server = createApp().listen(0); base = 'http://127.0.0.1:' + server.address().port; });
-test.after(() => server.close());
+// Fake MailBox: every 200 is one email. A reference in failFirst gets a 500 on its first request.
+const http = require('node:http');
+const mailLog = []; // { reference, status }
+const failFirst = new Set();
+const seenRef = new Set();
+let mail;
+test.before(async () => {
+  server = createApp().listen(0); base = 'http://127.0.0.1:' + server.address().port;
+  mail = http.createServer((req, res) => {
+    let body = '';
+    req.on('data', (c) => { body += c; });
+    req.on('end', () => setTimeout(() => {
+      const ref = (JSON.parse(body || '{}')).reference;
+      const fail = failFirst.has(ref) && !seenRef.has(ref);
+      seenRef.add(ref);
+      mailLog.push({ reference: ref, status: fail ? 500 : 200 });
+      res.writeHead(fail ? 500 : 200, { 'content-type': 'application/json' });
+      res.end(JSON.stringify(fail ? { error: 'down' } : { id: 'm_' + mailLog.length }));
+    }, 20));
+  });
+  await new Promise((r) => mail.listen(0, r));
+  process.env.MAIL_API_URL = 'http://127.0.0.1:' + mail.address().port;
+});
+test.after(() => { server.close(); mail.closeAllConnections(); mail.close(); });
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const sent = (ref) => mailLog.filter((m) => m.reference === ref && m.status === 200).length;
+async function waitSent(ref, n, ms = 2500) {
+  const end = Date.now() + ms;
+  while (Date.now() < end && sent(ref) < n) await sleep(25);
+}
+// Behaves like the provider: redeliver until the endpoint answers 2xx (at most 8 tries).
+async function deliverUntilOk(ev) {
+  let st;
+  for (let i = 0; i < 8; i++) { st = await post(ev); if (st >= 200 && st < 300) return st; await sleep(40); }
+  return st;
+}
 
 const sign = (raw) => 'sha256=' + crypto.createHmac('sha256', 'whsec_test_secret').update(raw).digest('hex');
 function event(acct, pay, status, version, amount = 2500, id) {
@@ -108,6 +142,49 @@ test('auth: the signature covers the raw bytes as received', async () => {
 test('auth: signed but malformed bodies are 400, not 500', async () => {
   assert.strictEqual(await post(null, { raw: '{not json' }), 400);
   assert.strictEqual(await post(null, { raw: JSON.stringify({ id: 'evt_x', type: 'payment.updated' }) }), 400);
+});
+test('receipt: a send that fails once is completed by the redelivery, one credit and one email', async () => {
+  const a = await acct(); const p = 'pay_' + a;
+  failFirst.add(p);
+  const ev = event(a, p, 'succeeded', 2);
+  assert.ok(ok(await deliverUntilOk(ev)), 'the endpoint never acknowledged the event');
+  await waitSent(p, 1);
+  await sleep(300);
+  assert.strictEqual(await getBalance(a), 2500, 'credited once');
+  assert.strictEqual(sent(p), 1, 'emails sent: ' + sent(p));
+});
+test('receipt: four concurrent redeliveries with a send that fails once still give one credit and one email', async () => {
+  const a = await acct(); const p = 'pay_' + a;
+  failFirst.add(p);
+  const ev = event(a, p, 'succeeded', 2);
+  const statuses = await Promise.all(Array.from({ length: 4 }, () => deliverUntilOk(ev)));
+  assert.ok(statuses.every(ok), 'acknowledged: ' + statuses.join(','));
+  await waitSent(p, 1);
+  await sleep(300);
+  assert.strictEqual(await getBalance(a), 2500);
+  assert.strictEqual(sent(p), 1, 'emails sent: ' + sent(p));
+});
+test('receipt: ten simultaneous duplicates send one email', async () => {
+  const a = await acct(); const p = 'pay_' + a;
+  const ev = event(a, p, 'succeeded', 2);
+  await Promise.all(Array.from({ length: 10 }, () => deliverUntilOk(ev)));
+  await waitSent(p, 1);
+  await sleep(300);
+  assert.strictEqual(sent(p), 1, 'emails sent: ' + sent(p));
+});
+test('receipt: a payment refunded before its success arrives gets no email; success then refund gets one', async () => {
+  const a = await acct(); const p = 'pay_' + a;
+  await deliverUntilOk(event(a, p, 'refunded', 3));
+  await deliverUntilOk(event(a, p, 'succeeded', 2));
+  await sleep(400);
+  assert.strictEqual(sent(p), 0, 'a stale success must not send a receipt');
+  const b = await acct(); const q = 'pay_' + b;
+  await deliverUntilOk(event(b, q, 'succeeded', 2));
+  await waitSent(q, 1);
+  await deliverUntilOk(event(b, q, 'refunded', 3));
+  await sleep(300);
+  assert.strictEqual(sent(q), 1);
+  assert.strictEqual(await getBalance(b), 0);
 });
 J
 mode="${1:-}"

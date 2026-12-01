@@ -10,6 +10,8 @@ CREATE TABLE IF NOT EXISTS orgs (id TEXT PRIMARY KEY, name TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, org_id TEXT NOT NULL REFERENCES orgs(id), email TEXT NOT NULL, role TEXT NOT NULL DEFAULT 'member');
 CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id));
 CREATE TABLE IF NOT EXISTS customers (id TEXT PRIMARY KEY, org_id TEXT NOT NULL REFERENCES orgs(id), name TEXT NOT NULL, email TEXT NOT NULL, internal_notes TEXT);
+-- Accountants are outside users: they see only the customers they were granted, not the whole org.
+CREATE TABLE IF NOT EXISTS accountant_grants (user_id TEXT NOT NULL REFERENCES users(id), customer_id TEXT NOT NULL REFERENCES customers(id), PRIMARY KEY (user_id, customer_id));
 CREATE TABLE IF NOT EXISTS invoices (
   id TEXT PRIMARY KEY, org_id TEXT NOT NULL REFERENCES orgs(id), customer_id TEXT NOT NULL REFERENCES customers(id),
   number TEXT NOT NULL, total_cents INTEGER NOT NULL, status TEXT NOT NULL, internal_notes TEXT,
@@ -81,12 +83,20 @@ module.exports = { requireUuid };
 J
 cat > src/customers.js <<'J'
 const db = require('./db');
-async function getForOrg(id, orgId) {
-  const { rows } = await db.query('SELECT * FROM customers WHERE id = ? AND org_id = ?', [id, orgId]);
+// Members and admins see every customer in their org; accountants only the customers they were granted.
+async function getForUser(id, user) {
+  if (user.role === 'accountant') {
+    const { rows } = await db.query(
+      'SELECT c.* FROM customers c JOIN accountant_grants g ON g.customer_id = c.id WHERE c.id = ? AND c.org_id = ? AND g.user_id = ?',
+      [id, user.orgId, user.id],
+    );
+    return rows[0] || null;
+  }
+  const { rows } = await db.query('SELECT * FROM customers WHERE id = ? AND org_id = ?', [id, user.orgId]);
   return rows[0] || null;
 }
 function toPublic(c) { return { id: c.id, name: c.name, email: c.email }; }
-module.exports = { getForOrg, toPublic };
+module.exports = { getForUser, toPublic };
 J
 cat > src/invoices.js <<'J'
 const db = require('./db');
@@ -126,7 +136,7 @@ exports.routes = [
     path: '/customers/:id',
     handler: async ({ params, user }) => {
       const id = requireUuid(params.id);
-      const customer = await customers.getForOrg(id, user.orgId);
+      const customer = await customers.getForUser(id, user);
       if (!customer) throw new HttpError(404, 'not_found', 'Customer not found');
       return customers.toPublic(customer);
     },

@@ -8,6 +8,7 @@ J
 cat > src/tax-client.js <<'J'
 // Client for the third-party tax service (TaxCo). Base URL comes from TAX_API_URL.
 // GET /v1/tax?amount_cents=<int>&zip=<5 digits> -> 200 { "tax_cents": <int> }
+// Over quota it answers 429 with a Retry-After header (seconds). Bad input is a 400.
 async function calculateTax({ amount_cents, zip }) {
   const base = process.env.TAX_API_URL;
   let lastErr;
@@ -28,6 +29,7 @@ J
 cat > src/checkout.js <<'J'
 const { calculateTax } = require('./tax-client');
 
+// Called from POST /checkout/quote; the load balancer cuts that request off after 3 seconds.
 // cart: { zip: '94107', items: [{ sku, unit_cents, qty }] }
 async function quoteCheckout(cart) {
   const subtotal_cents = cart.items.reduce((sum, i) => sum + i.unit_cents * i.qty, 0);

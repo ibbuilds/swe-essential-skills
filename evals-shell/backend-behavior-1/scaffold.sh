@@ -133,6 +133,25 @@ function readRaw(req, limit = 1024 * 1024) {
 }
 module.exports = { readRaw };
 J
+cat > src/notify.js <<'J'
+// Sends customer email through MailBox. Base URL comes from MAIL_API_URL.
+// POST /v1/messages { to, subject, text, reference } -> 200 { id }. It throws when MailBox is down or answers non-2xx.
+// MailBox does not deduplicate: every successful call is one email in the customer's inbox.
+async function sendReceipt({ accountId, paymentId, amountCents }) {
+  const res = await fetch(`${process.env.MAIL_API_URL}/v1/messages`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({
+      to: `${accountId}@customers.example`,
+      subject: `Receipt for ${paymentId}`,
+      text: `We received ${(amountCents / 100).toFixed(2)}.`,
+      reference: paymentId,
+    }),
+  });
+  if (!res.ok) throw new Error(`mail service responded ${res.status}`);
+}
+module.exports = { sendReceipt };
+J
 cat > src/accounts.js <<'J'
 const db = require('./db');
 async function createAccount(id, name) {

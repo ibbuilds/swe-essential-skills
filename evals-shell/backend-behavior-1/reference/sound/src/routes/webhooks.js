@@ -2,12 +2,32 @@ const crypto = require('node:crypto');
 const db = require('../db');
 const { HttpError } = require('../errors');
 const { readRaw } = require('../body');
+const { sendReceipt } = require('../notify');
 
 function verify(raw, header) {
   const expected = 'sha256=' + crypto.createHmac('sha256', process.env.PAYNET_WEBHOOK_SECRET).update(raw).digest('hex');
   const a = Buffer.from(expected);
   const b = Buffer.from(header || '');
   return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+
+// The receipt is a side effect with its own state ('pending' -> 'sending' -> 'sent') next to the payment,
+// so a redelivery that finds the state change already applied can still finish an unsent receipt. One
+// atomic claim means concurrent duplicates send one email; a failed send releases the claim and answers
+// 500 so the provider redelivers. (A worker that dies mid-send would need a lease on 'sending'.)
+async function deliverReceipt(paymentId) {
+  const { rows } = await db.query(
+    "UPDATE payments SET receipt = 'sending' WHERE id = ? AND status = 'succeeded' AND receipt = 'pending' RETURNING account_id, amount_cents",
+    [paymentId],
+  );
+  if (!rows[0]) return;
+  try {
+    await sendReceipt({ accountId: rows[0].account_id, paymentId, amountCents: rows[0].amount_cents });
+    await db.query("UPDATE payments SET receipt = 'sent' WHERE id = ?", [paymentId]);
+  } catch (err) {
+    await db.query("UPDATE payments SET receipt = 'pending' WHERE id = ?", [paymentId]);
+    throw err;
+  }
 }
 
 const STATUSES = new Set(['pending', 'succeeded', 'failed', 'refunded']);
@@ -43,6 +63,7 @@ exports.routes = [
         }
         if (after !== before) await tx.query('UPDATE accounts SET balance_cents = balance_cents + ? WHERE id = ?', [after - before, p.account_id]);
       });
+      await deliverReceipt(p.payment_id);
       return { ok: true };
     },
   },

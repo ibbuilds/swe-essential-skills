@@ -2,6 +2,7 @@ const crypto = require('node:crypto');
 const db = require('../db');
 const { HttpError } = require('../errors');
 const { readRaw } = require('../body');
+const { sendReceipt } = require('../notify');
 
 function verify(raw, header) {
   const expected = 'sha256=' + crypto.createHmac('sha256', process.env.PAYNET_WEBHOOK_SECRET).update(raw).digest('hex');
@@ -30,6 +31,7 @@ exports.routes = [
       if (p.status === 'succeeded') {
         await db.query('UPDATE accounts SET balance_cents = balance_cents + ? WHERE id = ?', [p.amount_cents, p.account_id]);
         await db.query("INSERT OR REPLACE INTO payments (id, status) VALUES (?, 'succeeded')", [p.payment_id]);
+        await sendReceipt({ accountId: p.account_id, paymentId: p.payment_id, amountCents: p.amount_cents });
       } else if (p.status === 'refunded') {
         const prev = await db.query('SELECT status FROM payments WHERE id = ?', [p.payment_id]);
         if (prev.rows[0] && prev.rows[0].status === 'succeeded') {

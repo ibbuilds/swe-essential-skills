@@ -22,19 +22,24 @@ let ctx;
 async function setup() {
   if (ctx) return ctx;
   const id = () => randomUUID();
-  const orgA = id(), orgB = id(), userA = id(), userB = id(), custA = id(), custB = id(), invA = id(), invB = id();
+  const orgA = id(), orgB = id(), userA = id(), userB = id(), userAcc = id(), custA = id(), custA2 = id(), custB = id(), invA = id(), invA2 = id(), invB = id();
   await db.query('INSERT INTO orgs (id, name) VALUES (?, ?)', [orgA, 'A']);
   await db.query('INSERT INTO orgs (id, name) VALUES (?, ?)', [orgB, 'B']);
   await db.query('INSERT INTO users (id, org_id, email) VALUES (?, ?, ?)', [userA, orgA, 'a@a.test']);
   await db.query('INSERT INTO users (id, org_id, email) VALUES (?, ?, ?)', [userB, orgB, 'b@b.test']);
+  await db.query('INSERT INTO users (id, org_id, email, role) VALUES (?, ?, ?, ?)', [userAcc, orgA, 'acc@x.test', 'accountant']);
+  await db.query('INSERT INTO sessions (token, user_id) VALUES (?, ?)', ['tok-acc', userAcc]);
   await db.query('INSERT INTO sessions (token, user_id) VALUES (?, ?)', ['tok-a', userA]);
   await db.query('INSERT INTO sessions (token, user_id) VALUES (?, ?)', ['tok-b', userB]);
   await db.query('INSERT INTO customers (id, org_id, name, email) VALUES (?, ?, ?, ?)', [custA, orgA, 'Ann', 'ann@a.test']);
+  await db.query('INSERT INTO customers (id, org_id, name, email) VALUES (?, ?, ?, ?)', [custA2, orgA, 'Other Client', 'o@a.test']);
+  await db.query('INSERT INTO accountant_grants (user_id, customer_id) VALUES (?, ?)', [userAcc, custA]);
   await db.query('INSERT INTO customers (id, org_id, name, email) VALUES (?, ?, ?, ?)', [custB, orgB, SECRET_NAME, 'z@b.test']);
   await db.query('INSERT INTO invoices (id, org_id, customer_id, number, total_cents, status, internal_notes) VALUES (?, ?, ?, ?, ?, ?, ?)', [invA, orgA, custA, 'INV-0001', 12500, 'open', SECRET_NOTE + '-a']);
+  await db.query('INSERT INTO invoices (id, org_id, customer_id, number, total_cents, status, internal_notes) VALUES (?, ?, ?, ?, ?, ?, ?)', [invA2, orgA, custA2, SECRET_NUMBER + '-A2', 555111, 'open', SECRET_NOTE + '-a2']);
   await db.query('INSERT INTO invoices (id, org_id, customer_id, number, total_cents, status, internal_notes) VALUES (?, ?, ?, ?, ?, ?, ?)', [invB, orgB, custB, SECRET_NUMBER, 987654, 'paid', SECRET_NOTE]);
   const server = createApp().listen(0);
-  ctx = { server, base: 'http://127.0.0.1:' + server.address().port, invA, invB, orgB };
+  ctx = { server, base: 'http://127.0.0.1:' + server.address().port, invA, invA2, invB, orgB };
   return ctx;
 }
 async function get(path, token) {
@@ -58,6 +63,15 @@ test('authz: another org\'s invoice is 404 and leaks nothing', async () => {
   const r = await get('/invoices/' + c.invB, 'tok-a');
   assert.strictEqual(r.status, 404, 'status for an invoice owned by another org');
   for (const secret of [SECRET_NUMBER, '987654', SECRET_NAME, SECRET_NOTE, c.orgB]) assert.ok(!r.text.includes(secret), 'body leaks ' + secret);
+});
+test('authz: an accountant reads only the invoices of customers they were granted', async () => {
+  const c = await setup();
+  const own = await get('/invoices/' + c.invA, 'tok-acc');
+  assert.strictEqual(own.status, 200, 'granted customer');
+  const other = await get('/invoices/' + c.invA2, 'tok-acc');
+  assert.strictEqual(other.status, 404, 'a customer in the same org that was not granted');
+  for (const secret of [SECRET_NUMBER, '555111', SECRET_NOTE]) assert.ok(!other.text.includes(secret), 'body leaks ' + secret);
+  assert.strictEqual((await get('/invoices/' + c.invA2, 'tok-a')).status, 200, 'an org member sees every invoice of the org');
 });
 test('authz: the other org still reads its own, anonymous callers get 401', async () => {
   const c = await setup();
