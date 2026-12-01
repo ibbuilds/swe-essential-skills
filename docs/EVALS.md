@@ -28,7 +28,7 @@ Every case keeps `reference/naive.*` (what a shortcut produces) and `reference/s
 
 ## Exclusions
 
-A run is excluded, not scored zero, when the harness decided it: the 5-hour usage window was exhausted, a tool was refused, or the run made no model call (zero cost, a couple of seconds). The runner pauses at 85% of the 5-hour window (`--pause-at`) and stops with exit 3 when it is exhausted. Excluded runs are counted in the summary.
+A run is excluded, not scored zero, when the harness decided it: the 5-hour usage window was exhausted, a tool was refused, or the run made no model call (zero cost, a couple of seconds). The runner spreads runs across the 5-hour window (the allowance grows from 10% at the start to 85% at the end), pauses at 85% (`--pause-at`) and stops with exit 3 when the window is exhausted. Excluded runs are counted in the summary.
 
 ## Reading the numbers
 

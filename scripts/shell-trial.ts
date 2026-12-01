@@ -51,6 +51,9 @@ Options:
   --pause-at F        when the 5-hour usage window reaches this fraction, wait for it to
                       reset before the next run (default 0.85); a rejected run stops the trial
                       with exit code 3. The latest reading goes to <tmp>/claude-five-hour.json
+                      Before each run, usage is also spread over the window: the allowance grows
+                      from 10% at the window start to F at its end, and the run waits until then
+  --burst             skip the spreading; pause only at --pause-at
   -h, --help          show this help`;
 
 type Fields = Record<string, unknown>;
@@ -232,6 +235,38 @@ export function fiveHour(events: Event[]): Quota | null {
   return quota;
 }
 
+const WINDOW_SECONDS = 5 * 60 * 60;
+
+/**
+ * When to start the next run so usage spreads across the 5-hour window instead of exhausting it early:
+ * the allowance grows from 10% at the window start to pauseAt at its end. Returns null to start now.
+ */
+export function spreadUntil(quota: Quota, pauseAt: number, nowSeconds: number = Date.now() / 1000, spread = true): number | null {
+  if (quota.resetsAt <= nowSeconds) return null;
+  if (quota.utilization >= pauseAt) return quota.resetsAt + 60;
+  if (!spread) return null;
+  const elapsed = Math.min(1, Math.max(0, 1 - (quota.resetsAt - nowSeconds) / WINDOW_SECONDS));
+  if (quota.utilization <= Math.min(pauseAt, 0.1 + pauseAt * elapsed)) return null;
+  const neededElapsed = (quota.utilization - 0.1) / pauseAt;
+  return Math.ceil(quota.resetsAt - WINDOW_SECONDS * (1 - neededElapsed));
+}
+
+function readQuota(): Quota | null {
+  try {
+    return JSON.parse(readFileSync(QUOTA_FILE, "utf8")) as Quota;
+  } catch {
+    return null;
+  }
+}
+
+function waitForWindow(pauseAt: number, spread: boolean): void {
+  const quota = readQuota();
+  const until = quota && spreadUntil(quota, pauseAt, Date.now() / 1000, spread);
+  if (!until || !quota) return;
+  console.error(`5-hour window at ${Math.round(quota.utilization * 100)}%; waiting until ${new Date(until * 1000).toISOString()} to spread usage.`);
+  sleepUntil(until);
+}
+
 function sleepUntil(epochSeconds: number): void {
   const ms = epochSeconds * 1000 - Date.now();
   if (ms > 0) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
@@ -410,6 +445,7 @@ function main(argv: string[]): number {
         budget: { type: "string", default: "2" },
         "clean-home": { type: "boolean", default: false },
         "pause-at": { type: "string", default: "0.85" },
+        burst: { type: "boolean", default: false },
         help: { type: "boolean", short: "h", default: false },
       },
     });
@@ -451,6 +487,7 @@ function main(argv: string[]): number {
       const graders = existsSync(gradersDir) ? readdirSync(gradersDir).sort().filter((file) => file.endsWith(".md")) : [];
       for (const arm of arms) {
         for (let run = 1; run <= runs; run += 1) {
+          waitForWindow(pauseAt, !values.burst);
           const workdir = mkdtempSync(join(trialBase(), "shell-trial-"));
           const startedAt = new Date().toISOString();
           let agent: AgentRun;
@@ -499,10 +536,6 @@ function main(argv: string[]): number {
             console.error(`5-hour window exhausted; resets ${new Date(quota.resetsAt * 1000).toISOString()}. Stopping.`);
             stopped = true;
             break outer;
-          }
-          if (quota && quota.utilization >= pauseAt) {
-            console.error(`5-hour window at ${Math.round(quota.utilization * 100)}%; pausing until ${new Date(quota.resetsAt * 1000).toISOString()}.`);
-            sleepUntil(quota.resetsAt + 60);
           }
         }
       }

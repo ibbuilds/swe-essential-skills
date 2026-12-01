@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { test } from "node:test";
-import { condensed, dumps, fnmatch, lastMessage, metricsOf, toolCalls, trialBase, deniedTools, fiveHour, type Event } from "../scripts/shell-trial.ts";
+import { condensed, dumps, fnmatch, lastMessage, metricsOf, toolCalls, trialBase, deniedTools, fiveHour, spreadUntil, type Event } from "../scripts/shell-trial.ts";
 
 const events: Event[] = [
   { type: "assistant", message: { content: [{ type: "text", text: "Looking." }, { type: "tool_use", name: "Skill", input: { skill: "swe-essential-skills:done", note: "é" } }] } },
@@ -62,4 +62,15 @@ test("the 5-hour window comes from the last rate limit event", () => {
   const ev = (status: string, utilization: number): Event => ({ type: "rate_limit_event", rate_limit_info: { status, unifiedWindows: { five_hour: { utilization, resetsAt: 100, status } } } }) as Event;
   assert.deepEqual(fiveHour([ev("allowed", 0.4), ev("allowed_warning", 0.9)]), { utilization: 0.9, resetsAt: 100, status: "allowed_warning" });
   assert.equal(fiveHour([{ type: "result" } as Event]), null);
+});
+
+test("usage is spread across the 5-hour window", () => {
+  const reset = 18_000; // window started at 0
+  const q = (utilization: number) => ({ utilization, resetsAt: reset, status: "allowed" });
+  assert.equal(spreadUntil(q(0.05), 0.85, 60), null, "under the 10% floor");
+  assert.equal(spreadUntil(q(0.5), 0.85, 9_000), null, "on pace at half time");
+  assert.equal(spreadUntil(q(0.5), 0.85, 3_600), Math.ceil(18_000 - 18_000 * (1 - 0.4 / 0.85)), "ahead of pace waits");
+  assert.equal(spreadUntil(q(0.5), 0.85, 3_600, false), null, "burst does not wait");
+  assert.equal(spreadUntil(q(0.9), 0.85, 3_600, false), reset + 60, "past pauseAt waits for the reset");
+  assert.equal(spreadUntil(q(0.9), 0.85, 20_000), null, "a stale reading is ignored");
 });
