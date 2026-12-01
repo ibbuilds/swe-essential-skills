@@ -4,3 +4,5 @@ __pycache__/
 evals/results/
 evals-shell/results/
 node_modules/
+tmp/
+.pytest_cache/
