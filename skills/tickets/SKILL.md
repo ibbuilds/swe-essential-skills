@@ -1,6 +1,6 @@
 ---
 name: tickets
-description: 'Tracer-bullet tickets from a spec or plan, written to TICKETS.md. Use when the user says "break this into tickets", "split into issues", "turn this into a backlog", "what are the pieces of work", "hand this out to the team", or gives a SPEC.md to plan, even when the work splits naturally by layer or person (database, API, UI) or has chore-like items (migration, audit). For the spec use spec; for whole-project planning use pm-essential-skills:plan-first.'
+description: 'Tracer-bullet tickets from a spec or plan, written to TICKETS.md. Use when the user says "break this into tickets", "split into issues", "turn this into a backlog", "what are the pieces of work", "hand this out to the team", or gives a SPEC.md to plan, even when the work splits naturally by layer or person (database, API, UI) or has chore-like items (migration, audit). For whole-project planning use pm-essential-skills:plan-first.'
 metadata:
   type: technique
 ---

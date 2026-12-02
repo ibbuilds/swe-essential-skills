@@ -23,7 +23,7 @@ describe("SessionStart hook", () => {
 
   test("reminder uses namespaced skill names", () => {
     const command = entries[0]!.hooks[0]!.command;
-    for (const skill of ["frontend", "testing", "diagnose", "deps", "done"]) assert.ok(command.includes(`swe-essential-skills:${skill}`), skill);
+    for (const skill of ["frontend", "testing", "diagnose", "done"]) assert.ok(command.includes(`swe-essential-skills:${skill}`), skill);
   });
 
   test("reminder names every area skill that exists", () => {

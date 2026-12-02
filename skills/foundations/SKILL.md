@@ -1,6 +1,6 @@
 ---
 name: foundations
-description: 'Repository foundations: one-command setup, test, typecheck, lint and CI. Use when the user starts a project or says "set up a repo", "bootstrap", "scaffold", "add CI", "add tests and linting", "make this contributor-ready", "nobody can run this", "no tests, no CI", "add a CLAUDE.md or AGENTS.md", even when the code already runs and a package.json with source files looks like a complete start. For one failing pipeline or a release use ship; for adding one package use deps.'
+description: 'Repository foundations: one-command setup, test, typecheck, lint and CI. Use when the user starts a project or says "set up a repo", "bootstrap", "scaffold", "add CI", "add tests and linting", "make this contributor-ready", "nobody can run this", "no tests, no CI", "add a CLAUDE.md or AGENTS.md", even when the code already runs and a package.json with source files looks like a complete start. For one failing pipeline or a release use ship.'
 metadata:
   type: technique
 ---

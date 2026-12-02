@@ -1,6 +1,6 @@
 # SWE Essential Skills
 
-Seventeen skills for Claude Code that cover building and running software from the first spec to the production incident. Each one carries expertise a strong model does not apply on its own: the thresholds, failure modes and checks a senior engineer brings to that moment. None of them prescribes a workflow; you stay in charge of the order of work.
+Fifteen skills for Claude Code that cover building and running software from the first ticket to the production incident. Each one carries expertise a strong model does not apply on its own: the thresholds, failure modes and checks a senior engineer brings to that moment. None of them prescribes a workflow; you stay in charge of the order of work.
 
 A skill stays in this pack only when it makes the result better on a real task, measured against Claude Code with its built-in skills and no plugin. Where Claude already does the job well, the test case stays in the repo as evidence and no skill is built. See [Results](#results).
 
@@ -21,8 +21,8 @@ Skills start on their own when a request or Claude's next step matches them. You
 
 | Stage | Skill | Left to Claude Code or another pack |
 | --- | --- | --- |
-| Requirements | `spec`, `tickets` | Product discovery and strategy: [pm-essential-skills](https://github.com/ibbuilds/pm-essential-skills) |
-| Technology choice and design | `architecture`, `deps` | |
+| Requirements | `tickets` | Specs, product discovery and strategy: [pm-essential-skills](https://github.com/ibbuilds/pm-essential-skills) |
+| Technology choice and design | `architecture` | Choosing a package: Claude Code alone (see Results) |
 | Repository foundations | `foundations` | `/init` for the agent file |
 | Construction | `testing`, `backend`, `database`, `frontend`, `llm-feature` | `claude-api` for the Anthropic SDK |
 | Debugging | `diagnose` | `/debug` for Claude Code itself |
@@ -32,17 +32,13 @@ Skills start on their own when a request or Claude's next step matches them. You
 | Verification | `done` | `/verify`, `run` (`done` uses `run` for UI checks) |
 | Delivery and infrastructure | `ship` | |
 | Operations | `operations` | |
-| Maintenance and upgrades | `deps`, `refactor`, `database` | |
+| Maintenance and upgrades | `refactor`, `database` | Dependency upgrades: Claude Code alone (see Results) |
 
 Visual design methodology is out of scope. Implementing interfaces, accessibility and checking the UI in a browser are in scope (`frontend`, `done`).
 
 ## Skills
 
 ### Define and decide
-
-**`spec`** turns a feature idea into decisions before code.
-- **Starts when:** you describe something to build that still has open product decisions, or ask for a spec, PRD or requirements.
-- **Adds:** reads the code first, asks only the open decisions with a recommended answer each, then has a fresh subagent read the spec as an implementer who cannot ask questions. Writes `SPEC.md`.
 
 **`tickets`** splits a spec or plan into work that ships.
 - **Starts when:** you ask to break a spec or plan into tickets, issues or a backlog.
@@ -82,10 +78,6 @@ Visual design methodology is out of scope. Implementing interfaces, accessibilit
 - **Starts when:** you build login, sessions, URL fetchers, webhooks, uploads, file paths, HTML output, secrets handling, PII, LLM tools or AI steps in CI, or ask for a threat model.
 - **Adds:** each attacker-controlled input mapped to its sink and control, authority taken from the server, and the attack written as a test. Reviewing a diff stays with the built-in `/security-review`.
 
-**`deps`** checks packages against the registry, not memory.
-- **Starts when:** you add, choose, install, upgrade or audit a dependency, or Claude is about to install one.
-- **Adds:** name, version, maintainers and install scripts checked on the registry (slopsquatting), the standard library and existing dependencies tried first, release-age cooldowns, and upgrades one major at a time from the migration guides.
-
 ### Debug, improve and verify
 
 **`diagnose`** finds the cause before changing code.
@@ -116,7 +108,7 @@ Visual design methodology is out of scope. Implementing interfaces, accessibilit
 
 ## Activation
 
-Skills fire from their descriptions. Claude rarely looks for a skill in the middle of a task, so the plugin adds one SessionStart hook: a short reminder (about 90 tokens) at startup and after `/clear` or compaction, reminding Claude to load the skill for the area it is changing plus `testing` (or `diagnose` for a bug) before writing code, `deps` before installing a package and `done` before reporting back. Before the area names were added, Claude loaded `testing` and `done` but never `frontend` while building a form (0 of 3 runs). It is the only hook. Enforcement such as blocking edits or gating stops belongs in your own environment and CI, not in a skill pack.
+Skills fire from their descriptions. Claude rarely looks for a skill in the middle of a task, so the plugin adds one SessionStart hook: a short reminder (about 90 tokens) at startup and after `/clear` or compaction, reminding Claude to load the skill for the area it is changing plus `testing` (or `diagnose` for a bug) before writing code and `done` before reporting back. Before the area names were added, Claude loaded `testing` and `done` but never `frontend` while building a form (0 of 3 runs). It is the only hook. Enforcement such as blocking edits or gating stops belongs in your own environment and CI, not in a skill pack.
 
 ## Results
 
@@ -137,10 +129,10 @@ Results are being regenerated for the 0.9.0 collection; see [evals/RESULTS.md](e
 Ideas are adapted, cut to what Claude does not already do and checked against a baseline; nothing is copied wholesale. Each skill's `SOURCES.md` lists its sources and what each contributed; [docs/REFERENCES.md](docs/REFERENCES.md) summarizes every reference reviewed, including those not used.
 
 - [obra/superpowers](https://github.com/obra/superpowers): evidence before completion claims, excuse tables from observed failures, the session-start reminder, test-first discipline (`done`, `testing`).
-- [mattpocock/skills](https://github.com/mattpocock/skills): design interviews with recommended answers, tracer-bullet tickets, deep modules and the ADR bar (`spec`, `tickets`, `architecture`, `testing`).
+- [mattpocock/skills](https://github.com/mattpocock/skills): design interviews with recommended answers, tracer-bullet tickets, deep modules and the ADR bar (`tickets`, `architecture`, `testing`).
 - [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) and [web-quality-skills](https://github.com/addyosmani/web-quality-skills): skipped-test guards, keep-or-revert performance work, CI and ADR guidance, Core Web Vitals and accessibility (`done`, `performance`, `foundations`, `frontend`).
 - [cursor/plugins pstack](https://github.com/cursor/plugins/tree/main/pstack): reply contracts, the cheapest-first performance order, proving a check can fail (`performance`, `foundations`).
-- [trailofbits/skills](https://github.com/trailofbits/skills): "unknown is not clean", copies of a bug, property-based and mutation testing, agentic Actions auditing (`deps`, `diagnose`, `testing`, `security`, `ship`).
+- [trailofbits/skills](https://github.com/trailofbits/skills): "unknown is not clean", copies of a bug, property-based and mutation testing, agentic Actions auditing (`diagnose`, `testing`, `security`, `ship`).
 - [getsentry/skills](https://github.com/getsentry/skills) and [openai/skills](https://github.com/openai/skills): secret serialization, Actions review, threat models, CI repair and PR iteration (`security`, `ship`).
 - [hamelsmu/evals-skills](https://github.com/hamelsmu/evals-skills): error analysis before evals, validated binary judges, held-out comparisons (`llm-feature`).
 - [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills): React async, bundle and re-render rules (`frontend`).

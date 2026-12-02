@@ -1,6 +1,6 @@
 ---
 name: security
-description: 'Secure construction and threat modelling. Use when building or changing code that takes untrusted input or handles identity: login, sessions, roles, URL fetchers, webhooks, uploads, downloads, SQL, shell or file paths, HTML output, tokens, secrets, PII, logged config, an LLM tool or agent, an AI step in CI; or "threat model", "is this safe", "harden", "SSRF", "IDOR", "XSS", even when the happy path works. A diff review is the built-in /security-review; packages are deps.'
+description: 'Secure construction and threat modelling. Use when building or changing code that takes untrusted input or handles identity: login, sessions, roles, URL fetchers, webhooks, uploads, downloads, SQL, shell or file paths, HTML output, tokens, secrets, PII, logged config, an LLM tool or agent, an AI step in CI; or "threat model", "is this safe", "harden", "SSRF", "IDOR", "XSS", even when the happy path works. A diff review is the built-in /security-review.'
 metadata:
   type: technique
 ---
@@ -25,7 +25,7 @@ metadata:
 - **Model output is untrusted input,** and so is any error object that carries a request. Rendering, fetching or logging them needs the same controls as user input.
 - **Deny on failure:** a failed lookup, bad token, missing session or timeout in a check refuses the request.
 - **Numbers:** passwords Argon2id (19 MiB, 2 iterations, 1 lane), else scrypt or bcrypt cost 10+. Tokens: 128+ random bits, stored hashed, with an expiry. Compare secrets in constant time.
-- Packages, lockfiles and pinned actions: call the Skill tool with `deps`. Model evals and cost: call the Skill tool with `llm-feature`.
+- Model evals and cost: call the Skill tool with `llm-feature`.
 
 ## Calibration
 

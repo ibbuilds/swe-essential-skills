@@ -40,7 +40,7 @@ A workflow that runs an agent on text an outsider controls (PR title, body, bran
 - **Expression injection:** never put `${{ github.event.* }}` (title, body, branch, comment) directly in a `run:` script or an agent prompt string; pass it through an environment variable and treat it as data.
 - **Agent tools:** allowlist read-only tools for review and triage agents; no shell, no network, no write to the repository unless the step exists to write.
 - **Config the agent trusts** (`CLAUDE.md`, `AGENTS.md`, `.claude/`, Makefile targets, scripts the workflow calls) comes from the base branch, not from the PR under review.
-- **Third-party actions:** pin by commit SHA (see `deps`).
+- **Third-party actions:** pin by commit SHA.
 - A write-permission author, `workflow_dispatch` and `schedule` triggers are not outsider-controlled; do not flag them as injection paths.
 
 ## Tests worth writing

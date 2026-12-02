@@ -1,6 +1,6 @@
 ---
 name: architecture
-description: 'System design and technology choices grounded in this project''s numbers. Use when the user asks "X or Y?", "how should we structure this", "should this be its own service", "will it scale", "design doc", "work out the design", or is choosing a database, framework, queue, cache, auth provider, hosting or service boundary, even when a one-word answer, a cache or a new service looks like the fix. One named package: deps; an LLM: llm-feature; restructuring code: refactor.'
+description: 'System design and technology choices grounded in this project''s numbers. Use when the user asks "X or Y?", "how should we structure this", "should this be its own service", "will it scale", "design doc", "work out the design", or is choosing a database, framework, queue, cache, auth provider, hosting or service boundary, even when a one-word answer, a cache or a new service looks like the fix. An LLM: llm-feature; restructuring code: refactor.'
 metadata:
   type: technique
 ---
