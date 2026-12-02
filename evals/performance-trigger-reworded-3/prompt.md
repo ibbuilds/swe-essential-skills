@@ -1,6 +1,6 @@
 ---
 description: 'Landing page jumps and loads its hero slowly, with no Core Web Vitals words.'
-tags: [trigger, frontend, reworded]
+tags: [trigger, performance, reworded]
 max_turns: 5
 allowed_tools: [Read, Glob, Grep, Skill]
 ---
