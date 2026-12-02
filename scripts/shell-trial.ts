@@ -11,6 +11,8 @@
 // - Only project settings load (`--setting-sources project`); plugins and MCP servers from your
 //   settings do not. With --clean-home, `claude` also runs against a temporary config directory
 //   that holds only your credentials, so nothing from your user config directory can load.
+// - Both arms load scripts/trial-guard.ts as a PreToolUse hook: commands that kill processes by name
+//   (which would end the user's own programs) are refused, and the agent is told to stop by PID.
 // - Graders supported: regex, tool_used, file_exists, llm, command. LLM graders get one judge vote.
 //   `command` runs `run:` with bash in the workdir (CASE_DIR = the case folder); exit 0 passes.
 // - `focus: trace` gives the judge a condensed transcript: each tool call, and the first
@@ -35,6 +37,15 @@ export function trialBase(tmp: string = tmpdir(), root: string = ROOT): string {
   return process.platform === "win32" ? join(homedir(), "AppData", "Local", "Temp") : "/tmp";
 }
 const CASES = join(ROOT, "evals-shell");
+
+// Both arms refuse by-name process kills, which would end the user's own programs (scripts/trial-guard.ts).
+export const GUARD_SETTINGS = {
+  hooks: {
+    PreToolUse: [
+      { matcher: "Bash|PowerShell", hooks: [{ type: "command", command: `node "${join(ROOT, "scripts", "trial-guard.ts").replaceAll("\\", "/")}"` }] },
+    ],
+  },
+};
 const RESULTS = join(CASES, "results");
 const QUOTA_FILE = join(trialBase(), "claude-five-hour.json");
 
@@ -203,9 +214,9 @@ function runClaude(prompt: string, meta: Fields, workdir: string, arm: string, o
     "--model", options.model,
   ];
   if (arm === "with") args.push("--plugin-dir", ROOT);
+  args.push("--settings", JSON.stringify(GUARD_SETTINGS));
   const started = Date.now();
-  // Stream the events to disk as they arrive: if the run kills this process (a by-name kill of node),
-  // the trace up to that point survives.
+  // Stream the events to disk as they arrive: if the run still kills this process, the trace up to that point survives.
   // stderr goes to a file too: with a pipe, spawnSync waits until every process holding it exits, so a server the
   // agent left running in the background would hang the trial past its timeout.
   const out = openSync(tracePath, "w");
