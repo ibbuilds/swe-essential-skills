@@ -42,4 +42,4 @@ Rule of thumb for every signal: it must detect a problem, localize it, or explai
 
 ## Verify
 
-Run the service, drive one success, one client error, one upstream failure and one 5xx. Read the log lines, `/metrics` and (if enabled) the exported spans. Confirm: one request line each, ids match across log, trace and response header, reason code present, no secret in any stream, label values bounded after a loop of 100 different users and ids.
+Run the service (stop it afterwards by its own PID or job, `kill $!` or `kill %1`; never by name with `taskkill /IM node.exe`, `Stop-Process -Name node` or `pkill node`, which kill every Node process on the machine, the user's editor tooling included), drive one success, one client error, one upstream failure and one 5xx. Read the log lines, `/metrics` and (if enabled) the exported spans. Confirm: one request line each, ids match across log, trace and response header, reason code present, no secret in any stream, label values bounded after a loop of 100 different users and ids.
