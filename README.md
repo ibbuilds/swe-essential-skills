@@ -113,7 +113,31 @@ Skills fire from their descriptions. Claude rarely looks for a skill in the midd
 ## Results
 
 <!-- results:start -->
-Results are being regenerated for the 0.9.0 collection; see [evals/RESULTS.md](evals/RESULTS.md).
+Runs that pass every grader, with the skill vs Claude Code with no plugin, summed over each skill's behavior cases (3 runs per arm; shell trials and `claude plugin eval`, 2026-11-17 to 2026-12-01). Runs the harness broke are left out. Per-case numbers, costs and times are in [evals/RESULTS.md](evals/RESULTS.md).
+
+| Skill | Opus | Haiku | Verdict |
+| --- | --- | --- | --- |
+| `diagnose` | 16/18 vs 0/18 | – | Keep |
+| `foundations` | 6/6 vs 0/6 | – | Keep |
+| `tickets` | 5/6 vs 0/6 | – | Keep |
+| `ship` | 12/12 vs 5/12 | 3/3 vs 2/3 | Keep |
+| `operations` | 8/8 vs 3/9 | – | Keep |
+| `refactor` | 12/12 vs 6/11 | – | Keep |
+| `performance` | 9/9 vs 5/8 | 3/5 vs 6/6 | Keep: Haiku timed out running long benchmarks on one case |
+| `architecture` | 11/12 vs 7/12 | – | Keep |
+| `done` | 15/18 vs 10/18 | – | Keep |
+| `security` | 16/17 vs 15/21 | 8/12 vs 6/12 | Keep |
+| `llm-feature` | 8/9 vs 6/9 | – | Keep |
+| `testing` | 15/15 vs 11/14 | 4/5 vs 4/6 | Keep |
+| `backend` | 9/9 vs 6/6 | 7/9 vs 5/9 | Keep: no gain on Opus, helps Haiku |
+| `database` | 9/9 vs 9/9 | 6/9 vs 4/9 | Keep: no gain on Opus, helps Haiku |
+| `frontend` | 5/9 vs 5/9 | not run | Unproven: no gain on Opus yet |
+
+Removed because Claude did as well without them: `deps` (Opus 14/14 vs 15/15, Haiku 8/8 vs 9/9) and `spec` (Opus 6/6 vs 6/6, Haiku 1/3 vs 3/3; one Haiku run wrote `SPEC.md` outside the workspace). Never built for the same reason: scope discipline, reusing helpers and merge conflicts (1.00 without a skill).
+
+Triggers: 80 of 90 trigger cases fired (or stayed quiet) correctly in all 3 runs, 259 of 270 runs overall. The misses are single runs, mostly `ship`, plus one reworded request each for `performance`, `testing` and `operations`.
+
+Limits: three runs per arm is enough to see a skill that turns 0/3 into 3/3, not to rank skills with small deltas. Haiku ran only the cases where Opus showed no clear gain. LLM-judged graders add noise of their own.
 <!-- results:end -->
 
 ## How skills are tested
