@@ -206,25 +206,32 @@ function runClaude(prompt: string, meta: Fields, workdir: string, arm: string, o
   const started = Date.now();
   // Stream the events to disk as they arrive: if the run kills this process (a by-name kill of node),
   // the trace up to that point survives.
+  // stderr goes to a file too: with a pipe, spawnSync waits until every process holding it exits, so a server the
+  // agent left running in the background would hang the trial past its timeout.
   const out = openSync(tracePath, "w");
+  const errPath = `${tracePath}.stderr`;
+  const err = openSync(errPath, "w");
   let proc: ReturnType<typeof spawnSync>;
   try {
     proc = spawnSync("claude", args, {
       cwd: workdir,
       encoding: "utf8",
-      stdio: ["ignore", out, "pipe"],
+      stdio: ["ignore", out, err],
       timeout: Number(meta["timeout_seconds"] ?? 600) * 1000,
       maxBuffer: 1 << 30,
       env: { ...process.env, ...options.env },
     });
   } finally {
     closeSync(out);
+    closeSync(err);
   }
+  const stderr = readFileSync(errPath, "utf8");
+  rmSync(errPath, { force: true });
   const wallSeconds = (Date.now() - started) / 1000;
   const events = parseEvents(readFileSync(tracePath, "utf8"));
   let error: string | null = null;
   if (proc.error) error = proc.error.message;
-  else if (!events.some((event) => event.type === "result")) error = `no result event (exit ${proc.status}): ${String(proc.stderr ?? "").trim().slice(0, 300)}`;
+  else if (!events.some((event) => event.type === "result")) error = `no result event (exit ${proc.status}): ${stderr.trim().slice(0, 300)}`;
   else error = fiveHour(events)?.status === "rejected" ? "rate limited: 5-hour window" : deniedTools(events);
   return { events, wallSeconds, error };
 }
