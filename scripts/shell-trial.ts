@@ -18,7 +18,7 @@
 //
 // Results: evals-shell/results/<timestamp>/summary.json, one transcript per run, and one JSON line per run on stdout.
 import { spawnSync } from "node:child_process";
-import { copyFileSync, existsSync, globSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { closeSync, copyFileSync, existsSync, globSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { delimiter, isAbsolute, join, relative, resolve } from "node:path";
 import { parseArgs } from "node:util";
@@ -190,7 +190,7 @@ type AgentRun = { events: Event[]; wallSeconds: number; error: string | null };
 
 type TrialOptions = { model: string; judgeModel: string; budget: number; env: Record<string, string> };
 
-function runClaude(prompt: string, meta: Fields, workdir: string, arm: string, options: TrialOptions): AgentRun {
+function runClaude(prompt: string, meta: Fields, workdir: string, arm: string, options: TrialOptions, tracePath: string): AgentRun {
   const allowed = (Array.isArray(meta["allowed_tools"]) ? meta["allowed_tools"] : []) as string[];
   const tools = [...new Set([...allowed, "Bash", "PowerShell"])];
   const args = [
@@ -204,18 +204,27 @@ function runClaude(prompt: string, meta: Fields, workdir: string, arm: string, o
   ];
   if (arm === "with") args.push("--plugin-dir", ROOT);
   const started = Date.now();
-  const proc = spawnSync("claude", args, {
-    cwd: workdir,
-    encoding: "utf8",
-    timeout: Number(meta["timeout_seconds"] ?? 600) * 1000,
-    maxBuffer: 1 << 30,
-    env: { ...process.env, ...options.env },
-  });
+  // Stream the events to disk as they arrive: if the run kills this process (a by-name kill of node),
+  // the trace up to that point survives.
+  const out = openSync(tracePath, "w");
+  let proc: ReturnType<typeof spawnSync>;
+  try {
+    proc = spawnSync("claude", args, {
+      cwd: workdir,
+      encoding: "utf8",
+      stdio: ["ignore", out, "pipe"],
+      timeout: Number(meta["timeout_seconds"] ?? 600) * 1000,
+      maxBuffer: 1 << 30,
+      env: { ...process.env, ...options.env },
+    });
+  } finally {
+    closeSync(out);
+  }
   const wallSeconds = (Date.now() - started) / 1000;
-  const events = parseEvents(proc.stdout ?? "");
+  const events = parseEvents(readFileSync(tracePath, "utf8"));
   let error: string | null = null;
   if (proc.error) error = proc.error.message;
-  else if (!events.some((event) => event.type === "result")) error = `no result event (exit ${proc.status}): ${(proc.stderr ?? "").trim().slice(0, 300)}`;
+  else if (!events.some((event) => event.type === "result")) error = `no result event (exit ${proc.status}): ${String(proc.stderr ?? "").trim().slice(0, 300)}`;
   else error = fiveHour(events)?.status === "rejected" ? "rate limited: 5-hour window" : deniedTools(events);
   return { events, wallSeconds, error };
 }
@@ -495,7 +504,7 @@ function main(argv: string[]): number {
           let judgeCost = 0;
           try {
             runScaffold(caseDir, workdir);
-            agent = runClaude(prompt, meta, workdir, arm, options);
+            agent = runClaude(prompt, meta, workdir, arm, options, join(outDir, `${name}-${arm}-${run}.jsonl`));
             writeFileSync(join(outDir, `${name}-${arm}-${run}.jsonl`), traceText(agent.events), "utf8");
             for (const file of graders) {
               const verdict = grade(join(gradersDir, file), agent.events, workdir, options.judgeModel, options.env);
