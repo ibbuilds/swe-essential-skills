@@ -1,6 +1,6 @@
 ---
 name: frontend
-description: 'UI engineering that survives real users and a real browser. Use when building or changing a component, page, form, search box, list, dialog or client-side data flow, or asked about accessibility, a11y, WCAG, loading or error states, stale or wrong data on screen, LCP, INP, CLS, bundle size, hydration or re-renders, even when the change looks like markup or a screenshot seems enough. For slow servers, queries, jobs or builds use performance; for a bug that began with a merge use diagnose.'
+description: 'UI engineering that survives real users and a real browser. Use when building or changing a component, page, form, search box, list, dialog or client-side data flow, or asked about accessibility, a11y, WCAG, loading or error states, stale or wrong data on screen, hydration or re-renders, even when the change looks like markup or a screenshot seems enough. For slow pages, bundle size or Core Web Vitals use performance; for a bug that began with a merge use diagnose.'
 metadata:
   type: technique
 ---
@@ -15,7 +15,7 @@ metadata:
    - Optimistic edits are a list of pending edits per item. A failure removes only its own edit. Restoring a whole-state snapshot erases later edits and other items.
    - A disabled button is not a double-submit guard. Guard in the handler and send an idempotency key; after a timeout the outcome is unknown, not failed.
 3. **Build with native semantics.** Tie each field error with `aria-invalid` and `aria-describedby` (keep the hint id). Errors rendered after a failed submit are silent to screen readers: add a `role="alert"` summary or focus the first invalid field (`autofocus` in rendered HTML). Read [ACCESSIBILITY.md](ACCESSIBILITY.md) for forms, dialogs, focus, live regions and WCAG 2.2 AA specifics. Lighthouse 100 is not conformance: automation finds a minority of issues, so also do a keyboard-only pass.
-4. **Measure performance, never guess.** Read [WEB-PERF.md](WEB-PERF.md) for LCP, INP, CLS and bundle budgets. Without a trace or field data, say a metric is likely at risk, not failing.
+4. **Measure performance, never guess.** For LCP, INP, CLS or bundle size, call the Skill tool with `performance`. Without a trace or field data, say a metric is likely at risk, not failing.
 5. **React or Next.js:** read [REACT.md](REACT.md).
 6. **Observe it in a browser.** Read [BROWSER.md](BROWSER.md) to drive the journey, force the adverse cases and read console and network. Done when the report below is filled, with `not verified: <why>` for anything unobserved.
 
