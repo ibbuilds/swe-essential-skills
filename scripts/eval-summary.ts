@@ -48,13 +48,19 @@ function armRow(base: Pick<Row, "case" | "source" | "model">, arm: string, runs:
   };
 }
 
-/** One row per case and arm from a `claude plugin eval` aggregate. A run that errored never passes. */
+/** A plugin-eval run that errored before the model did any work (usage limit, oversized plugin folder): it says nothing about the skill. */
+export function pluginHarnessFailure(r: PluginRun): boolean {
+  return Boolean(r.error) && (r.costUsd === 0 || /hit your .*limit|rate limit/i.test(String(r.error)));
+}
+
+/** One row per case and arm from a `claude plugin eval` aggregate, without harness failures. A run that errored never passes. */
 export function pluginRows(aggregate: Aggregate): Row[] {
   const model = aggregate.suite.modelOverride ?? "default";
   return aggregate.cases.flatMap((c) =>
     Object.entries(c.arms).flatMap(([arm, runs]) => {
-      if (!runs || runs.length === 0) return [];
-      const mapped = runs.map((r): Run => {
+      const valid = (runs ?? []).filter((r) => !pluginHarnessFailure(r));
+      if (valid.length === 0) return [];
+      const mapped = valid.map((r): Run => {
         const passed = r.passed && !r.error;
         return { passed, score: r.error ? 0 : (r.score ?? (passed ? 1 : 0)), costUsd: r.costUsd + (r.judgeCostUsd ?? 0), seconds: r.durationSeconds };
       });

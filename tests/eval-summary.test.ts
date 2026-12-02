@@ -37,6 +37,16 @@ test("a run that errored never counts as a pass, and a missing arm has no delta"
   assert.match(markdown(rows), /\| x \| plugin eval \| default \| with \| 0\/1 \| 0\.00 \| – \|/);
 });
 
+test("plugin-eval runs that errored at no cost or on a usage limit are left out", () => {
+  const limited = { passed: false, costUsd: 0, durationSeconds: 1, error: "exit 1: You've hit your 5-hour limit" };
+  const rows = pluginRows({
+    startedAt: "2026-12-01T00:00:00Z",
+    suite: { ablation: "none" },
+    cases: [{ name: "x", arms: { with: [run(true), limited, { ...limited, error: "exit 1: plugin directory too large" }] } }, { name: "y", arms: { with: [limited] } }],
+  });
+  assert.deepEqual(rows.map((r) => [r.case, r.runs, r.passes]), [["x", 1, 1]]);
+});
+
 test("shell trials group by case and arm; a run passes only when every grader passes", () => {
   const trial = (arm: string, runNo: number, score: number, extra = {}) => ({ case: "tdd-behavior-1", arm, run: runNo, model: "opus", score, cost: 0.2, judgeCost: 0.01, wallSeconds: 60, ...extra });
   const rows = shellRows([trial("with", 1, 1), trial("with", 2, 0.5), trial("without", 1, 0), trial("without", 2, 1, { error: "timeout" })]);
