@@ -482,8 +482,15 @@ function main(argv: string[]): number {
     .filter((name) => name !== "results" && statSync(join(CASES, name)).isDirectory() && fnmatch(name, caseGlob));
   if (cases.length === 0) fail(`no case in ${CASES} matches ${caseGlob}`);
 
-  const outDir = join(RESULTS, timestamp(new Date()));
-  mkdirSync(outDir, { recursive: true });
+  // Trials started in the same second (parallel lanes) must not share a folder and overwrite each other's summary.
+  mkdirSync(RESULTS, { recursive: true });
+  const stamp = timestamp(new Date());
+  let outDir = join(RESULTS, stamp);
+  try {
+    mkdirSync(outDir);
+  } catch {
+    outDir = mkdtempSync(join(RESULTS, `${stamp}-`));
+  }
   const cleanHome = values["clean-home"] ? makeCleanHome() : null;
   const options: TrialOptions = { model: values.model, judgeModel: values["judge-model"], budget, env: cleanHome?.env ?? {} };
   const summary: Row[] = [];
