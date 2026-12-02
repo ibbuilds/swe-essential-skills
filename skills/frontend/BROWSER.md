@@ -5,7 +5,7 @@ Evidence is what you observed in the running app: a screenshot, a snapshot, cons
 ## Steps
 
 1. **Find the page.** From the router, dev-server config and package scripts, work out the URL (port and route) and the actions that reach the changed state. Done when you can name the URL and each action.
-2. **Run it.** If the session has the `run` skill, call the Skill tool with `run`. Otherwise start the dev server in the background. Done when the page loads from the current code, not a stale server or old build. For performance numbers use a production build, since a dev server (and React StrictMode) distorts both timing and request counts.
+2. **Run it.** If the session has the `run` skill, call the Skill tool with `run`. Otherwise start the dev server in the background and stop it afterwards by its PID, never by process name. Done when the page loads from the current code, not a stale server or old build. For performance numbers use a production build, since a dev server (and React StrictMode) distorts both timing and request counts.
 3. **Pick the browser tool the session has:** the built-in browser, Chrome DevTools MCP, Claude in Chrome, or Playwright. With Chrome DevTools MCP:
    - `navigate_page`, then `take_snapshot` for the accessibility tree with uids. Prefer it over a screenshot to check roles, names and structure. Use `take_screenshot` for layout.
    - `click`, `fill`, `type_text`, `press_key` for the journey. Use `press_key` with Tab and Enter for the keyboard pass.
