@@ -503,7 +503,13 @@ function main(argv: string[]): number {
               judgeCost += verdict.costUsd;
             }
           } finally {
-            rmSync(workdir, { recursive: true, force: true });
+            // A process the run left behind (a benchmark, a dev server) can still hold the folder on Windows;
+            // a leftover temp folder must not discard the run's result.
+            try {
+              rmSync(workdir, { recursive: true, force: true, maxRetries: 5, retryDelay: 1000 });
+            } catch (error) {
+              console.error(`could not remove ${workdir}: ${(error as Error).message}`);
+            }
           }
           const quota = fiveHour(agent.events);
           if (quota) writeFileSync(QUOTA_FILE, JSON.stringify({ ...quota, at: new Date().toISOString() }), "utf8");
