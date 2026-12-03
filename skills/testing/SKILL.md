@@ -9,10 +9,10 @@ metadata:
 
 ## New behavior: test first
 
-Test-first by default. A test written after the code passes on its first run, so you never learn whether it can fail.
+Test-first by default, unless the user chooses otherwise. A test written after the code passes on its first run, so you never learn whether it can fail.
 
-1. List the behaviors, simplest first, each as input to expected result.
-2. One behavior per cycle: write one test, run it, and check that it fails because the behavior is missing (not an import or syntax error). Write the least code that passes it, run the suite, then write the next test. Done when the list is empty and the suite is green.
+1. List the behaviors, simplest first, each as input to expected result. Include boundaries and error paths.
+2. One behavior per cycle: write one test, run it, and check that it fails because the behavior is missing (not an import or syntax error). Write the least code that passes it, run the whole suite, and only then write the next test. Tests written in a batch check imagined behavior. Done when the list is empty and the suite is green.
 
 No shell: mark red and green "not run".
 
@@ -24,15 +24,15 @@ Pin what the code does, then compare it with its comments and docs. Report disag
 
 - Expected values are literals worked out by hand, never computed with the code's own logic.
 - Cover each boundary on both sides (0, 1, max, max+1, empty, single element), each validation branch and each error path. Assert the error type and message, not only that something threw.
-- A rejection test must fail when the call succeeds: `assert.rejects`, `expect(...).rejects`, or `pytest.raises`. Never an assertion inside a bare `catch`, and never an un-awaited async assertion.
-- Assert observable behavior through the public interface. Asserting private calls makes a change detector.
-- Check strength by breaking the code on purpose in a scratch copy (flip a `<`, drop a branch). If the suite stays green, the test is missing. Restore the code.
+- A rejection test must fail when the call succeeds: `assert.rejects`, `expect(...).rejects`, `pytest.raises`, or a returned promise. Never an assertion inside a bare `catch`, and never an un-awaited async assertion.
+- Assert observable behavior through the public interface. Asserting private calls or constants makes a change detector.
+- Check strength by breaking the code on purpose in a scratch copy (flip a `<`, drop a branch, return early). If the suite stays green, the test is missing. Restore the code.
 
 ## Choose how to test
 
 - Many inputs share one rule, or the code is a parser, serializer, encoder, merge or allocator: read [PROPERTIES.md](PROPERTIES.md). Example tests alone leave mutants alive here.
 - Level, test doubles, contract tests, fixtures, suite speed: read [LEVELS.md](LEVELS.md). Short form: the lowest level that can fail for the real cause; double only what crosses a process boundary (network, clock, randomness, paid APIs); build fixtures through real constructors.
-- A test that passes or fails without a code change: read [FLAKY.md](FLAKY.md). Fix every cause, not the first: grep every test file for `sleep` and `setTimeout`, swap each real wait or wall-clock expiry assertion for a controlled clock, and rerun under CPU load. Longer sleeps, wider margins, retries and skips are not fixes.
+- A test that passes or fails without a code change: read [FLAKY.md](FLAKY.md). Find the cause. Longer sleeps, wider margins, retries and skips are not fixes.
 
 ## Report
 
