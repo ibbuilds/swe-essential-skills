@@ -9,12 +9,12 @@ metadata:
 
 ## Process
 
-1. **Pin the target.** Name the slow operation (endpoint, page, job, build, query), its current number and the goal. When the request names no operation ("the app feels slow"), ask which action is slow and how slow, list what you would measure, and make no edits yet. Done when all three are written down.
-2. **Freeze correctness.** Before changing anything, keep the original beside the new code, or capture its output on a realistic input. A faster wrong answer is a regression. Done when output equality is a command you can run.
-3. **Measure the noise.** Run the real path (production build, realistic data size) at least 5 times on unchanged code. Done when you have a median and a range. Time 2 or 3 growing sizes (n, 2n, 4n, toward 10 to 100 times the dev sample) for the cost curve; stop growing once a run passes about 30 s (quadratic code at 10x data takes 100x as long) and extrapolate, labelled an estimate.
-4. **Find where the time goes.** Profile: stage timers, `EXPLAIN ANALYZE`, a browser trace, a flame graph, a bundle analyzer, a heap snapshot. Done when one cost explains most of the time. When you cannot run anything, count what grows with input (calls in loops, a scan per lookup), estimate it (3,000 queries × 3 ms ≈ 9 s) and label it an estimate.
-5. **Change one thing,** cheapest first: do not do the work, do it once (cache, batch, index), do less of it (select, paginate, bound), do it later or elsewhere, do it faster (algorithm, data structure). Replacing a library or language comes last, for a cost the profile shows.
-6. **Keep or revert.** Measure the same way. Keep the change when the gain exceeds the noise range and the outputs match. Neutral is a revert. Repeat from step 4 until the goal is met.
+1. **Pin the target.** Name the slow operation (endpoint, page, job, build, query), its current number and the goal. If none is named ("the app feels slow"), ask which action and how slow, list what you would measure, and edit nothing yet. Done when all three are written down.
+2. **Freeze correctness.** Before changing anything, keep the original beside the new code, or capture its output on a realistic input. A faster wrong answer is a regression. Done when output equality is a command you can run, over many inputs sized so the original finishes in seconds.
+3. **Measure the noise.** Run the real path (production build, realistic data) at least 5 times on unchanged code. Done when you have a median and a range. Time 2 or 3 growing sizes (n, 2n, 4n, toward 10 to 100 times the dev sample) for the cost curve. Cap every run of the old code (timing or equality) near 30 s (quadratic code takes 100x as long at 10x data); beyond that, extrapolate and label it an estimate.
+4. **Find where the time goes.** Profile: stage timers, `EXPLAIN ANALYZE`, a browser trace, a flame graph, a bundle analyzer, a heap snapshot. Done when one cost explains most of the time. Without a shell, count what grows with input (calls in loops, a scan per lookup) and estimate it (3,000 queries × 3 ms ≈ 9 s), labelled.
+5. **Change one thing,** cheapest first: do not do the work, do it once (cache, batch, index), do less of it (select, paginate, bound), do it later or elsewhere, do it faster (algorithm, data structure). Swapping a library or language comes last.
+6. **Keep or revert.** Measure the same way. Keep a change that beats the noise range with matching output. Neutral is a revert. Repeat from step 4 until the goal is met.
 
 Bound check: removing a piece that takes 10% of the run makes the run at most about 11% faster. Confirm the timed work happened (awaited, consumed) and count errors, since failures are fast.
 

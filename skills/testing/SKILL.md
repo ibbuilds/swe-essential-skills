@@ -12,7 +12,7 @@ metadata:
 Test-first by default. A test written after the code passes on its first run, so you never learn whether it can fail.
 
 1. List the behaviors, simplest first, each as input to expected result.
-2. One behavior per cycle: write one test, run it, and check that it fails because the behavior is missing (not an import or syntax error). Write the least code that passes it, run the suite, then write the next test. Tests written in a batch check imagined behavior. Done when the list is empty and the suite is green.
+2. One behavior per cycle: write one test, run it, and check that it fails because the behavior is missing (not an import or syntax error). Write the least code that passes it, run the suite, then write the next test. Done when the list is empty and the suite is green.
 
 No shell: mark red and green "not run".
 
@@ -32,7 +32,7 @@ Pin what the code does, then compare it with its comments and docs. Report disag
 
 - Many inputs share one rule, or the code is a parser, serializer, encoder, merge or allocator: read [PROPERTIES.md](PROPERTIES.md). Example tests alone leave mutants alive here.
 - Level, test doubles, contract tests, fixtures, suite speed: read [LEVELS.md](LEVELS.md). Short form: the lowest level that can fail for the real cause; double only what crosses a process boundary (network, clock, randomness, paid APIs); build fixtures through real constructors.
-- A test that passes or fails without a code change: read [FLAKY.md](FLAKY.md). Fix every cause, not the first: also swap each real sleep or wall-clock expiry assertion for a controlled clock and rerun under CPU load. Longer sleeps, wider margins, retries and skips are not fixes.
+- A test that passes or fails without a code change: read [FLAKY.md](FLAKY.md). Fix every cause, not the first: grep every test file for `sleep` and `setTimeout`, swap each real wait or wall-clock expiry assertion for a controlled clock, and rerun under CPU load. Longer sleeps, wider margins, retries and skips are not fixes.
 
 ## Report
 
