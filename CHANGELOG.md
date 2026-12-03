@@ -11,25 +11,30 @@ Rebuilt the pack around the whole engineering lifecycle after reviewing `main`, 
 - **Renamed:** `debug` to `diagnose` (Claude Code ships `/debug`), `tdd` to `testing` (test-first plus suite quality and flaky or slow suites), `perf` to `performance`, `slices` to `tickets`.
 - **Merged:** `verify-ui` into `done`, which calls the built-in `run` skill for UI checks.
 - **Reworked:** `tickets`, `refactor`, `ship`, `llm-feature` and `done`, each around the failures their shell trials expose rather than a fixed procedure.
-- **Removed:** `deps` (with `upgrade` merged into it) and `spec`. Opus and Haiku passed every one of their shell trials as often without the skill as with it, so their seven cases stay as `baseline-only` evidence.
+- **Removed:** `deps` (with `upgrade` merged into it) and `spec`. Opus and Haiku passed every one of their shell trials as often without the skill as with it, so their seven cases stay as `baseline-only` evidence. Their work stays covered: without a skill Claude refused nonexistent and typosquatted packages, checked peer ranges on upgrades, caught a tampered lockfile in a Renovate PR and asked the open product questions before coding; `foundations` keeps lockfile installs, registry-checked versions and Dependabot or Renovate, `architecture` design decisions and `tickets` acceptance criteria.
 - **Not built:** scope discipline, reusing helpers and merge conflicts. Claude scored 1.00 on each without a skill, so those cases stay as `baseline-only` evidence.
-- **Fixed from failed runs:** `deps` stopped to ask when a requested package did not exist (before its removal); `frontend` now dedupes only successful or in-flight inputs and announces errors after a failed submit; `operations` stops a service under test by its PID, after two runs killed every Node process on the machine with `taskkill /IM node.exe`.
+- **Fixed from failed runs:** `deps` stopped to ask when a requested package did not exist (before its removal); `frontend` now dedupes only successful or in-flight inputs and announces errors after a failed submit; `operations`, `done` and `frontend` stop a server they started by its PID, after two runs killed every Node process on the machine with `taskkill /IM node.exe`; `performance` grows benchmark sizes stepwise and stops near 30 s a run, after Haiku timed the original quadratic code at 10 times the data and ran out of time
 
 ### Activation
 - The SessionStart hint now names the area skills. Before, Claude never loaded `frontend` while building a form (0 of 3 runs).
 - `architecture` also fires on design-doc requests.
+- Page speed has one owner: `performance` (bundle size, Core Web Vitals) with one merged `WEB.md`; `frontend` hands that work to it instead of keeping a second copy.
 
 ### Evals
 - Shell trials (`evals-shell/`, `npm run trial`) give Claude a real repository and run hidden tests against the result. Every case keeps a naive and a sound reference solution, and `npm run check:refs` proves the check fails the first and passes the second.
+- Both arms of a shell trial load a PreToolUse guard (`scripts/trial-guard.ts`) that refuses kills by name or port (`taskkill /IM`, `Stop-Process -Name`, `pkill`, `kill-port`, a PID read from `netstat` or `lsof`) and allows a literal PID only for a process the agent's own session started, so an agent under test cannot end the maintainer's own programs.
 - Trials run each arm with a clean config (`--clean-home`), spread usage across the 5-hour window, and drop runs the harness decided (rate limits, refused tools, no model call) instead of scoring them zero.
 - Graders fixed after reading failed runs where the grader, not the code, was wrong: `llm-feature-behavior-1` failed a sound retry and an eval runner not named `eval`; `architecture-behavior-1` failed a revisit section and a doc that named both causes of the slowness; `tickets-behavior-1` and `-2` read ownership from any mention instead of a ticket's declared coverage; `refactor-behavior-1` and `diagnose-behavior-2` had a broken reference and a fact the repo never stated; `architecture-behavior-1` missed yearly order volume as grounding; `testing-behavior-2` judged the trace, so a mutation check that edits and restores the source failed it, and now checks the final workspace.
 - `npm run eval:summary` keeps the latest result per arm, so re-running one arm no longer hides the other, and leaves out runs that hit the usage limit (read from the trace for older results) in shell trials and plugin evals alike.
-- Shell trials stream each run's trace to disk, survive a temp folder still locked by a leftover process, and give trials started in the same second their own results folder.
+- Shell trials stream each run's trace to disk, survive a temp folder still locked by a leftover process, give trials started in the same second their own results folder, and delete the credential copies a killed trial left behind.
+- Trigger quality graders accept a plan when the empty eval folder leaves nothing to act on; seven of the ten unreliable trigger cases had fired the right skill and failed only that judge.
 - Trigger cases run against a clean worktree when `tmp/` holds more files than `claude plugin eval` will scan.
 
 ### Results
-- Opus: twelve of the fifteen skills beat the no-plugin baseline on their behavior cases, by +21 pp (`testing`) to +100 pp (`foundations`); `backend` and `database` tie on Opus and gain +22 pp on Haiku. `frontend` ties on Opus (5/9 vs 5/9) and its Haiku run did not finish, so it ships as unproven.
-- Triggers: 80 of 90 cases correct in all 3 runs (259 of 270 runs).
+- Opus: twelve of the fifteen skills beat the no-plugin baseline on their behavior cases, by +21 pp (`testing`) to +100 pp (`foundations`); `backend`, `database` and `frontend` tie on Opus and gain on Haiku (+22, +22 and +100 pp).
+- Haiku `performance` now ties the baseline (6/6 vs 6/6) instead of timing out; Haiku `testing-behavior-4` fails with and without the plugin (0/3 each).
+- Triggers: 82 of 86 cases correct in all 3 runs (252 of 258 runs); the six cases whose graders were corrected were re-run (with the other `ship` triggers) and pass 3/3.
+- `npm run eval:summary` labels plugin evals run on the default model with that model's id, so a later run naming it replaces them instead of adding a second row.
 - Per-skill table in the README; per-case numbers in [evals/RESULTS.md](evals/RESULTS.md).
 
 ## Earlier work

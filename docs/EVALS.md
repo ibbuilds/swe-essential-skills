@@ -23,6 +23,7 @@ Every case keeps `reference/naive.*` (what a shortcut produces) and `reference/s
 - **without**: Claude Code with its built-in skills (`/code-review`, `/security-review`, `/simplify`, `/verify`, `run`, `claude-api`, ...) and no plugin.
 - **with**: the same plus this plugin.
 - Each run uses a fresh config folder holding only credentials (`--clean-home`), so the maintainer's own `CLAUDE.md`, rules and plugins reach neither arm.
+- Both arms load `scripts/trial-guard.ts` as a PreToolUse hook. It refuses process kills by name or port and allows a literal PID only for a process the agent's session started, so a run cannot end other programs on the machine.
 - Trial folders are created outside the plugin folder; Claude Code refuses edits inside a loaded plugin, which would otherwise fail the `with` arm for a harness reason.
 - Default model: Claude Opus 5.5. `--model` repeats a case on another model.
 

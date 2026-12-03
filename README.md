@@ -113,7 +113,7 @@ Skills fire from their descriptions. Claude rarely looks for a skill in the midd
 ## Results
 
 <!-- results:start -->
-Runs that pass every grader, with the skill vs Claude Code with no plugin, summed over each skill's behavior cases (3 runs per arm; shell trials and `claude plugin eval`, 2026-11-17 to 2026-12-01). Runs the harness broke are left out. Per-case numbers, costs and times are in [evals/RESULTS.md](evals/RESULTS.md).
+Runs that pass every grader, with the skill vs Claude Code with no plugin, summed over each skill's behavior cases (3 runs per arm; shell trials and `claude plugin eval`, 2026-11-17 to 2026-12-03). Runs the harness broke are left out. Per-case numbers, costs and times are in [evals/RESULTS.md](evals/RESULTS.md).
 
 | Skill | Opus | Haiku | Verdict |
 | --- | --- | --- | --- |
@@ -123,26 +123,26 @@ Runs that pass every grader, with the skill vs Claude Code with no plugin, summe
 | `ship` | 12/12 vs 5/12 | 3/3 vs 2/3 | Keep |
 | `operations` | 8/8 vs 3/9 | – | Keep |
 | `refactor` | 12/12 vs 6/11 | – | Keep |
-| `performance` | 9/9 vs 5/8 | 3/5 vs 6/6 | Keep: Haiku timed out running long benchmarks on one case |
+| `performance` | 9/9 vs 5/8 | 6/6 vs 6/6 | Keep |
 | `architecture` | 11/12 vs 7/12 | – | Keep |
 | `done` | 15/18 vs 10/18 | – | Keep |
 | `security` | 16/17 vs 15/21 | 8/12 vs 6/12 | Keep |
 | `llm-feature` | 8/9 vs 6/9 | – | Keep |
-| `testing` | 15/15 vs 11/14 | 4/5 vs 4/6 | Keep |
+| `testing` | 15/15 vs 11/14 | 4/8 vs 4/9 | Keep |
 | `backend` | 9/9 vs 6/6 | 7/9 vs 5/9 | Keep: no gain on Opus, helps Haiku |
 | `database` | 9/9 vs 9/9 | 6/9 vs 4/9 | Keep: no gain on Opus, helps Haiku |
-| `frontend` | 5/9 vs 5/9 | not run | Unproven: no gain on Opus yet |
+| `frontend` | 5/9 vs 5/9 | 3/3 vs 0/3 | Keep: no gain on Opus, helps Haiku |
 
-Removed because Claude did as well without them: `deps` (Opus 14/14 vs 15/15, Haiku 8/8 vs 9/9) and `spec` (Opus 6/6 vs 6/6, Haiku 1/3 vs 3/3; one Haiku run wrote `SPEC.md` outside the workspace). Never built for the same reason: scope discipline, reusing helpers and merge conflicts (1.00 without a skill).
+Removed because Claude did as well without them: `deps` (Opus 14/14 vs 15/15, Haiku 8/8 vs 9/9) and `spec` (Opus 6/6 vs 6/6, Haiku 1/3 vs 3/3; one Haiku run wrote `SPEC.md` outside the workspace). Their work stays covered: without a skill Claude refused nonexistent and typosquatted packages, checked peer ranges on upgrades, caught a tampered lockfile in a Renovate PR and asked the open product questions before coding, and the cases stay as `baseline-only` evidence to re-run on model upgrades; `foundations` keeps lockfile installs, registry-checked versions and Dependabot or Renovate, `architecture` design decisions and `tickets` acceptance criteria. Never built for the same reason: scope discipline, reusing helpers and merge conflicts (1.00 without a skill).
 
-Triggers: 80 of 90 trigger cases fired (or stayed quiet) correctly in all 3 runs, 259 of 270 runs overall. The misses are single runs, mostly `ship`, plus one reworded request each for `performance`, `testing` and `operations`.
+Triggers: 82 of 86 trigger cases fired (or stayed quiet) correctly in all 3 runs, 252 of 258 runs overall. Single-run misses remain on `backend-trigger-direct-1` and two `testing` cases. `frontend-trigger-reworded-1` (a search box showing results for an older query) fires 0 of 3: in the empty eval folder Claude tries to read the code first, is refused, and answers correctly without loading a skill; in a real repo the SessionStart reminder loads the area skill before code is written.
 
-Limits: three runs per arm is enough to see a skill that turns 0/3 into 3/3, not to rank skills with small deltas. Haiku ran only the cases where Opus showed no clear gain. LLM-judged graders add noise of their own.
+Limits: three runs per arm is enough to see a skill that turns 0/3 into 3/3, not to rank skills with small deltas. Haiku ran only the cases where Opus showed no clear gain. On `testing-behavior-4` (a flaky suite with two causes) Haiku fixes the shared temp file and misses the real-time sleeps with or without the plugin (0/3 each); two extra rules did not change that and were dropped. LLM-judged graders add noise of their own.
 <!-- results:end -->
 
 ## How skills are tested
 
-- **Shell trials** ([`evals-shell/`](evals-shell/)) give Claude a real repository and a natural request that never names the trap, then run hidden tests against what it built: mutants the tests must kill, exploit inputs, concurrency races, migrations run against an old app version. Each case keeps a naive and a sound reference solution; the check must fail the first and pass the second. Run with `npm run trial`, three runs per arm, each arm in a clean config with no user `CLAUDE.md`, rules or other plugins.
+- **Shell trials** ([`evals-shell/`](evals-shell/)) give Claude a real repository and a natural request that never names the trap, then run hidden tests against what it built: mutants the tests must kill, exploit inputs, concurrency races, migrations run against an old app version. Each case keeps a naive and a sound reference solution; the check must fail the first and pass the second. Run with `npm run trial`, three runs per arm, each arm in a clean config with no user `CLAUDE.md`, rules or other plugins, and a guard that lets the agent stop only processes it started, so a run cannot end your own programs.
 - **Trigger cases** ([`evals/`](evals/)) check that each skill fires on a direct and a reworded request and stays quiet on a neighbouring skill's request and an unrelated one. Run with `claude plugin eval`.
 - **Baseline** is always Claude Code with its built-in skills and no plugin. Runs the harness broke (rate limits, refused tools) are excluded, not scored zero.
 
