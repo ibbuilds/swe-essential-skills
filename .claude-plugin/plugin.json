@@ -1,8 +1,8 @@
 {
   "name": "swe-essential-skills",
   "displayName": "swe-essential-skills",
-  "version": "0.9.0",
-  "description": "Software engineering skills for Claude Code across the lifecycle: specs, tickets, architecture and repo foundations; testing, backend, database, frontend, security and LLM features; diagnosis, refactoring, performance and dependencies; verification, delivery and production operations.",
+  "version": "2.0.0",
+  "description": "Software engineering skills for Claude Code across the lifecycle: tickets, architecture and repo foundations; testing, backend, database, frontend, security and LLM features; diagnosis, refactoring and performance; verification, delivery and production operations.",
   "author": {
     "name": "ibbuilds",
     "url": "https://github.com/ibbuilds"
@@ -12,14 +12,14 @@
   "license": "MIT",
   "keywords": [
     "skills",
-    "tdd",
+    "testing",
     "debugging",
-    "specs",
+    "architecture",
+    "security",
     "llm",
     "evals",
     "refactoring",
     "performance",
-    "dependencies",
-    "incidents"
+    "operations"
   ]
 }

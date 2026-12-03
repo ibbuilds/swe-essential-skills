@@ -10,7 +10,7 @@
       "name": "swe-essential-skills",
       "displayName": "swe-essential-skills",
       "source": "./",
-      "description": "Software engineering skills for Claude Code across the lifecycle: specs, tickets, architecture and repo foundations; testing, backend, database, frontend, security and LLM features; diagnosis, refactoring, performance and dependencies; verification, delivery and production operations."
+      "description": "Software engineering skills for Claude Code across the lifecycle: tickets, architecture and repo foundations; testing, backend, database, frontend, security and LLM features; diagnosis, refactoring and performance; verification, delivery and production operations."
     }
   ]
 }

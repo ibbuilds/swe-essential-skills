@@ -1,8 +1,8 @@
 # Changelog
 
-## Unreleased (0.9.0)
+## 2.0.0 (2026-12-03)
 
-No release has been cut yet. The first release will be 1.0.0, once the pack has been tested in real projects.
+First stable release. It is 2.0.0, not 1.0.0, because the withdrawn first version still reports 1.0.0 in existing installs, and this release renames and removes skills from it.
 
 Rebuilt the pack around the whole engineering lifecycle after reviewing `main`, PRs #52 and #53, the legacy suite at `35cc01c` and the reference packs in [docs/REFERENCES.md](docs/REFERENCES.md). There are fifteen skills, and each is kept only where an eval shows it beats Claude Code with its built-in skills and no plugin.
 

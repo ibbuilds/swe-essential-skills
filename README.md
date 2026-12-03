@@ -4,7 +4,7 @@ Fifteen skills for Claude Code that cover building and running software from the
 
 A skill stays in this pack only when it makes the result better on a real task, measured against Claude Code with its built-in skills and no plugin. Where Claude already does the job well, the test case stays in the repo as evidence and no skill is built. See [Results](#results).
 
-Status: **unreleased (0.9.0)**.
+Version: **2.0.0** ([changelog](CHANGELOG.md)).
 
 ## Install
 
