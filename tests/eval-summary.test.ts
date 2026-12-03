@@ -129,3 +129,10 @@ test("collect drops a run whose trace shows the 5-hour window rejected, even wit
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+test("a run on the default model and one naming that model share a label", () => {
+  const base = { startedAt: "2026-12-01T00:00:00Z", cases: [{ name: "x", arms: { with: [run(true, null)] } }] };
+  const implicit = pluginRows({ ...base, suite: { ablation: "none" } }, "claude-opus-5-5");
+  const explicit = pluginRows({ ...base, suite: { ablation: "none", modelOverride: "claude-opus-5-5" } }, "claude-opus-5-5");
+  assert.equal(implicit[0]?.model, explicit[0]?.model);
+});

@@ -1,6 +1,7 @@
 // Summarize eval runs into a Markdown table: `claude plugin eval` results (aggregate-result.json)
 // and shell-trial results (summary.json from scripts/shell-trial.ts).
-// Usage: node scripts/eval-summary.ts <dir-or-result.json>... [--out evals/RESULTS.md]
+// Usage: node scripts/eval-summary.ts <dir-or-result.json>... [--out evals/RESULTS.md] [--default-model <id>]
+// --default-model names the model plugin evals ran without --model, so a later run that named it replaces them.
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 
@@ -53,9 +54,12 @@ export function pluginHarnessFailure(r: PluginRun): boolean {
   return Boolean(r.error) && (r.costUsd === 0 || /hit your .*limit|rate limit/i.test(String(r.error)));
 }
 
-/** One row per case and arm from a `claude plugin eval` aggregate, without harness failures. A run that errored never passes. */
-export function pluginRows(aggregate: Aggregate): Row[] {
-  const model = aggregate.suite.modelOverride ?? "default";
+/**
+ * One row per case and arm from a `claude plugin eval` aggregate, without harness failures. A run that errored never passes.
+ * A run without `--model` is labelled `defaultModel`, so naming that model explicitly in another run counts as the same model.
+ */
+export function pluginRows(aggregate: Aggregate, defaultModel = "default"): Row[] {
+  const model = aggregate.suite.modelOverride ?? defaultModel;
   return aggregate.cases.flatMap((c) =>
     Object.entries(c.arms).flatMap(([arm, runs]) => {
       const valid = (runs ?? []).filter((r) => !pluginHarnessFailure(r));
@@ -161,7 +165,7 @@ function folderTime(file: string): string {
  * Latest result per source, case, model and arm wins, so a re-run replaces an older one, and re-running one arm
  * keeps the other arm's latest result. Cases that no longer exist are skipped.
  */
-export function collect(inputs: string[], root = "."): Row[] {
+export function collect(inputs: string[], root = ".", defaultModel = "default"): Row[] {
   const latest = new Map<string, { at: string; row: Row }>();
   const keep = (source: Source, model: string, caseName: string, at: string, rows: Row[]): void => {
     for (const row of rows) {
@@ -175,7 +179,7 @@ export function collect(inputs: string[], root = "."): Row[] {
     if (kind === "aggregate") {
       const aggregate = data as Aggregate;
       const byCase = new Map<string, Row[]>();
-      for (const row of pluginRows(aggregate)) byCase.set(row.case, [...(byCase.get(row.case) ?? []), row]);
+      for (const row of pluginRows(aggregate, defaultModel)) byCase.set(row.case, [...(byCase.get(row.case) ?? []), row]);
       for (const group of byCase.values()) {
         const first = group[0]!;
         if (!existsSync(join(root, "evals", first.case))) continue;
@@ -203,10 +207,16 @@ export function collect(inputs: string[], root = "."): Row[] {
 
 if (import.meta.main) {
   const args = process.argv.slice(2);
-  const outIndex = args.indexOf("--out");
-  const out = outIndex >= 0 ? args[outIndex + 1] : undefined;
-  const inputs = outIndex >= 0 ? args.filter((_, i) => i !== outIndex && i !== outIndex + 1) : args;
-  const text = markdown(collect(inputs));
+  const option = (name: string): string | undefined => {
+    const i = args.indexOf(name);
+    if (i < 0) return undefined;
+    const value = args[i + 1];
+    args.splice(i, 2);
+    return value;
+  };
+  const out = option("--out");
+  const defaultModel = option("--default-model") ?? "default";
+  const text = markdown(collect(args, ".", defaultModel));
   if (out) writeFileSync(out, text, "utf8");
   else process.stdout.write(text);
 }

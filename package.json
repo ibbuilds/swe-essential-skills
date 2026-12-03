@@ -10,7 +10,7 @@
     "test": "node --test \"tests/**/*.test.ts\"",
     "lint": "node scripts/lint.ts",
     "validate": "claude plugin validate . --strict",
-    "eval:summary": "node scripts/eval-summary.ts evals/results evals-shell/results --out evals/RESULTS.md",
+    "eval:summary": "node scripts/eval-summary.ts evals/results evals-shell/results --out evals/RESULTS.md --default-model claude-opus-5-5",
     "trial": "node scripts/shell-trial.ts",
     "check:refs": "node scripts/check-references.ts"
   },
