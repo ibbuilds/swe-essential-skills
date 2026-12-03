@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { test } from "node:test";
-import { condensed, dumps, fnmatch, lastMessage, metricsOf, toolCalls, trialBase, deniedTools, fiveHour, spreadUntil, type Event } from "../scripts/shell-trial.ts";
+import { mkdirSync, mkdtempSync, existsSync, rmSync, utimesSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { sweepStaleConfigs, condensed, dumps, fnmatch, lastMessage, metricsOf, toolCalls, trialBase, deniedTools, fiveHour, spreadUntil, type Event } from "../scripts/shell-trial.ts";
 
 const events: Event[] = [
   { type: "assistant", message: { content: [{ type: "text", text: "Looking." }, { type: "tool_use", name: "Skill", input: { skill: "swe-essential-skills:done", note: "é" } }] } },
@@ -73,4 +76,19 @@ test("usage is spread across the 5-hour window", () => {
   assert.equal(spreadUntil(q(0.5), 0.85, 3_600, false), null, "burst does not wait");
   assert.equal(spreadUntil(q(0.9), 0.85, 3_600, false), reset + 60, "past pauseAt waits for the reset");
   assert.equal(spreadUntil(q(0.9), 0.85, 20_000), null, "a stale reading is ignored");
+});
+
+test("sweepStaleConfigs removes only old trial config copies", () => {
+  const base = mkdtempSync(join(tmpdir(), "sweep-"));
+  try {
+    for (const name of ["shell-trial-config-old", "shell-trial-config-new", "other-old"]) mkdirSync(join(base, name));
+    const old = new Date(Date.now() - 13 * 60 * 60 * 1000);
+    utimesSync(join(base, "shell-trial-config-old"), old, old);
+    utimesSync(join(base, "other-old"), old, old);
+    assert.deepEqual(sweepStaleConfigs(base), ["shell-trial-config-old"]);
+    assert.equal(existsSync(join(base, "shell-trial-config-new")), true);
+    assert.equal(existsSync(join(base, "other-old")), true);
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
 });
