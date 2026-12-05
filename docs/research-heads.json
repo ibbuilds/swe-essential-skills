@@ -156,5 +156,286 @@
       "url": "https://github.com/AndreaMontemaggiore1/repo-atlas/commit/3eb619871548580c6e42016f6f6aaf4b1e337f2a",
       "inspection_note": "Benchmark harness, scorer, stored results and negative outcomes inspected; no installation or model execution. File-localization metrics are not coding-task success."
     }
-  ]
+  ],
+  "inspected_2026_12_05": {
+    "recorded_at": "2026-12-05",
+    "purpose": "Repository heads observed on 2026-12-05 while re-inspecting the files each SOURCES.md names; not a record of copied content.",
+    "repositories": [
+      {
+        "repository": "addyosmani/agent-skills",
+        "revision": "57d90c8b288b6d87787e6451f24af6e095ef4488",
+        "date": "2026-12-03T05:46:18Z",
+        "url": "https://github.com/addyosmani/agent-skills/commit/57d90c8b288b6d87787e6451f24af6e095ef4488",
+        "license": "MIT",
+        "default_branch": "main"
+      },
+      {
+        "repository": "mattpocock/skills",
+        "revision": "f72828b1963140a33111a18bb3c4c64ebac305bc",
+        "date": "2026-12-05T12:04:54Z",
+        "url": "https://github.com/mattpocock/skills/commit/f72828b1963140a33111a18bb3c4c64ebac305bc",
+        "license": "MIT",
+        "default_branch": "main"
+      },
+      {
+        "repository": "michaelshimeles/skills",
+        "revision": "cdc284ac12248c451324b801125c2e9121b235a7",
+        "date": "2026-12-04T15:26:43Z",
+        "url": "https://github.com/michaelshimeles/rstack/commit/cdc284ac12248c451324b801125c2e9121b235a7",
+        "license": "none",
+        "default_branch": "main",
+        "resolved_repository": "michaelshimeles/rstack",
+        "inspection_note": "repository renamed; resolves to michaelshimeles/rstack"
+      },
+      {
+        "repository": "obra/superpowers",
+        "revision": "22f0b463e7a5e579904dd6211a520321035526f7",
+        "date": "2026-11-03T22:17:07Z",
+        "url": "https://github.com/obra/superpowers/commit/22f0b463e7a5e579904dd6211a520321035526f7",
+        "license": "MIT",
+        "default_branch": "main"
+      },
+      {
+        "repository": "vercel-labs/agent-skills",
+        "revision": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
+        "date": "2026-11-20T19:19:46Z",
+        "url": "https://github.com/vercel-labs/agent-skills/commit/5a37a6329fbad3666c3207392a6a7c0110e92efb",
+        "license": "none",
+        "default_branch": "main",
+        "inspection_note": "repository license endpoint returns 404; react-best-practices declares MIT in its frontmatter, web-design-guidelines declares none"
+      },
+      {
+        "repository": "supabase/agent-skills",
+        "revision": "c9be0e931b7930f7d02126d04774d904c381e7d7",
+        "date": "2026-10-02T12:34:48Z",
+        "url": "https://github.com/supabase/agent-skills/commit/c9be0e931b7930f7d02126d04774d904c381e7d7",
+        "license": "MIT",
+        "default_branch": "main"
+      },
+      {
+        "repository": "trailofbits/skills",
+        "revision": "149d7b21f4067765b82e67029730b42d228ef4b4",
+        "date": "2026-11-12T17:48:47Z",
+        "url": "https://github.com/trailofbits/skills/commit/149d7b21f4067765b82e67029730b42d228ef4b4",
+        "license": "CC-BY-SA-4.0",
+        "default_branch": "main"
+      },
+      {
+        "repository": "hashicorp/agent-skills",
+        "revision": "5e30fa5c867ba6777c37e4206babfd08049c396f",
+        "date": "2026-11-04T01:26:36Z",
+        "url": "https://github.com/hashicorp/agent-skills/commit/5e30fa5c867ba6777c37e4206babfd08049c396f",
+        "license": "MPL-2.0",
+        "default_branch": "main"
+      },
+      {
+        "repository": "open-gsd/gsd-core",
+        "revision": "db7d5e090e2a006846f2d5d1045e0fef8f066d68",
+        "date": "2026-12-05T07:25:03Z",
+        "url": "https://github.com/open-gsd/gsd-core/commit/db7d5e090e2a006846f2d5d1045e0fef8f066d68",
+        "license": "MIT",
+        "default_branch": "next",
+        "inspection_note": "active successor of gsd-build/get-shit-done; default branch is next"
+      },
+      {
+        "repository": "gsd-build/get-shit-done",
+        "revision": "bdcaab2c752d9a33a1a1ca9acf3a3c81fb991815",
+        "date": "2026-05-31T13:34:35Z",
+        "url": "https://github.com/gsd-build/get-shit-done/commit/bdcaab2c752d9a33a1a1ca9acf3a3c81fb991815",
+        "license": "MIT",
+        "default_branch": "main",
+        "inspection_note": "archived; HEAD unchanged since the first snapshot; successor is open-gsd/gsd-core (default branch next)"
+      },
+      {
+        "repository": "bmad-code-org/BMAD-METHOD",
+        "revision": "c978bf8542c3f13f734dc70356266d40514c3a94",
+        "date": "2026-12-04T00:54:47Z",
+        "url": "https://github.com/bmad-code-org/BMAD-METHOD/commit/c978bf8542c3f13f734dc70356266d40514c3a94",
+        "license": "NOASSERTION",
+        "default_branch": "main",
+        "inspection_note": "GitHub reports NOASSERTION (custom license text)"
+      },
+      {
+        "repository": "wshobson/agents",
+        "revision": "e66c24f24d475dff3d34cc3042038b4003ced44e",
+        "date": "2026-12-02T14:59:18Z",
+        "url": "https://github.com/wshobson/agents/commit/e66c24f24d475dff3d34cc3042038b4003ced44e",
+        "license": "MIT",
+        "default_branch": "main"
+      },
+      {
+        "repository": "humanlayer/humanlayer",
+        "revision": "ec102373a715313eb1a3c634d11d6974471317c4",
+        "date": "2026-12-03T15:30:56Z",
+        "url": "https://github.com/humanlayer/humanlayer/commit/ec102373a715313eb1a3c634d11d6974471317c4",
+        "license": "Apache-2.0",
+        "default_branch": "main"
+      },
+      {
+        "repository": "humanlayer/advanced-context-engineering-for-coding-agents",
+        "revision": "da16ab73624cd48ace04d0d0474b2957d8e7c741",
+        "date": "2026-10-16T00:21:29Z",
+        "url": "https://github.com/humanlayer/advanced-context-engineering-for-coding-agents/commit/da16ab73624cd48ace04d0d0474b2957d8e7c741",
+        "license": "none",
+        "default_branch": "main",
+        "inspection_note": "no license established (license endpoint returns 404)"
+      },
+      {
+        "repository": "openai/skills",
+        "revision": "49f948faa9258a0c61caceaf225e179651397431",
+        "date": "2026-06-24T02:36:12Z",
+        "url": "https://github.com/openai/skills/commit/49f948faa9258a0c61caceaf225e179651397431",
+        "license": "none",
+        "default_branch": "main",
+        "inspection_note": "repository license endpoint returns 404; the three inspected skills (gh-fix-ci, security-best-practices, security-threat-model) each carry an Apache-2.0 LICENSE.txt"
+      },
+      {
+        "repository": "anthropics/skills",
+        "revision": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+        "date": "2026-12-04T17:28:56Z",
+        "url": "https://github.com/anthropics/skills/commit/c82f95bc9d46711013adb11f692bcd915f559ce0",
+        "license": "none",
+        "default_branch": "main",
+        "inspection_note": "repository license endpoint returns 404; license is per skill"
+      },
+      {
+        "repository": "DietrichGebert/ponytail",
+        "revision": "ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10",
+        "date": "2026-11-22T02:31:58Z",
+        "url": "https://github.com/DietrichGebert/ponytail/commit/ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10",
+        "license": "MIT",
+        "default_branch": "main"
+      },
+      {
+        "repository": "Graphify-Labs/graphify",
+        "revision": "32836e2b92d7e5e65f709f6d920e4c13af5e59f6",
+        "date": "2026-12-03T21:34:22Z",
+        "url": "https://github.com/Graphify-Labs/graphify/commit/32836e2b92d7e5e65f709f6d920e4c13af5e59f6",
+        "license": "Apache-2.0",
+        "default_branch": "v8"
+      },
+      {
+        "repository": "Junhan2/reaproof",
+        "revision": "127196561989a3b9bc0759a05e2cfd10de315103",
+        "date": "2026-10-19T10:34:54Z",
+        "url": "https://github.com/Junhan2/reaproof/commit/127196561989a3b9bc0759a05e2cfd10de315103",
+        "license": "MIT",
+        "default_branch": "main"
+      },
+      {
+        "repository": "cloudflare/security-audit-skill",
+        "revision": "c1c8a8c1471069fb0e188eeaff69b8e8db6564a8",
+        "date": "2026-09-14T19:28:54Z",
+        "url": "https://github.com/cloudflare/security-audit-skill/commit/c1c8a8c1471069fb0e188eeaff69b8e8db6564a8",
+        "license": "MIT",
+        "default_branch": "main"
+      },
+      {
+        "repository": "cooneycw/skillc",
+        "revision": "cf9657d8eca746145a5ed8753bc49b74a3cad4a1",
+        "date": "2026-11-21T02:29:44Z",
+        "url": "https://github.com/cooneycw/skillc/commit/cf9657d8eca746145a5ed8753bc49b74a3cad4a1",
+        "license": "MIT",
+        "default_branch": "main"
+      },
+      {
+        "repository": "jpcaparas/skills",
+        "revision": "d48d0d0baeeb5e38e987d233326e8520d870539b",
+        "date": "2026-12-05T11:07:49Z",
+        "url": "https://github.com/jpcaparas/skills/commit/d48d0d0baeeb5e38e987d233326e8520d870539b",
+        "license": "none",
+        "default_branch": "main",
+        "inspection_note": "repository license endpoint returns 404"
+      },
+      {
+        "repository": "pbakaus/impeccable",
+        "revision": "fd00b34ef636a3b69b82e500b18370664dc9274e",
+        "date": "2026-12-05T02:15:03Z",
+        "url": "https://github.com/pbakaus/impeccable/commit/fd00b34ef636a3b69b82e500b18370664dc9274e",
+        "license": "Apache-2.0",
+        "default_branch": "main"
+      },
+      {
+        "repository": "AndreaMontemaggiore1/repo-atlas",
+        "revision": "3eb619871548580c6e42016f6f6aaf4b1e337f2a",
+        "date": "2026-10-15T16:00:12Z",
+        "url": "https://github.com/AndreaMontemaggiore1/repo-atlas/commit/3eb619871548580c6e42016f6f6aaf4b1e337f2a",
+        "license": "MIT",
+        "default_branch": "main"
+      },
+      {
+        "repository": "addyosmani/web-quality-skills",
+        "revision": "afa8da942115f2961fdbfa80807ea0b232ff6c00",
+        "date": "2026-08-24T21:07:33Z",
+        "url": "https://github.com/addyosmani/web-quality-skills/commit/afa8da942115f2961fdbfa80807ea0b232ff6c00",
+        "license": "MIT",
+        "default_branch": "main"
+      },
+      {
+        "repository": "cursor/plugins",
+        "revision": "a19705b938adff9da71d626b13e8c7901370f8ef",
+        "date": "2026-12-05T07:20:58Z",
+        "url": "https://github.com/cursor/plugins/commit/a19705b938adff9da71d626b13e8c7901370f8ef",
+        "license": "none",
+        "default_branch": "main",
+        "inspection_note": "repository license endpoint returns 404; pstack/ has its own LICENSE file (not read)"
+      },
+      {
+        "repository": "getsentry/skills",
+        "revision": "a582c51ee29d0f35e6ac321340796f77d43da733",
+        "date": "2026-11-14T19:38:57Z",
+        "url": "https://github.com/getsentry/skills/commit/a582c51ee29d0f35e6ac321340796f77d43da733",
+        "license": "Apache-2.0",
+        "default_branch": "main"
+      },
+      {
+        "repository": "hamelsmu/evals-skills",
+        "revision": "22418da2bfb159f28a1b0dcf64e969e14ae56c99",
+        "date": "2026-08-16T05:28:24Z",
+        "url": "https://github.com/hamelsmu/evals-skills/commit/22418da2bfb159f28a1b0dcf64e969e14ae56c99",
+        "license": "MIT",
+        "default_branch": "main"
+      },
+      {
+        "repository": "ai-evals-course/evals-skills",
+        "revision": "80d5f7b0127c7572ed9e9339937adbfd7240ffeb",
+        "date": "2026-09-24T18:21:08Z",
+        "url": "https://github.com/ai-evals-course/evals-skills/commit/80d5f7b0127c7572ed9e9339937adbfd7240ffeb",
+        "license": "Apache-2.0",
+        "default_branch": "main"
+      },
+      {
+        "repository": "microsoft/postgres-skills",
+        "revision": "eb191ef09bc0a71c64a3916e5ac9f094021e1c7e",
+        "date": "2026-12-03T22:27:07Z",
+        "url": "https://github.com/microsoft/postgres-skills/commit/eb191ef09bc0a71c64a3916e5ac9f094021e1c7e",
+        "license": "MIT",
+        "default_branch": "main"
+      },
+      {
+        "repository": "globalmpc/backendskills",
+        "revision": "f1e2139bb8ba98c6534b6af3fb63d1240dc9bfac",
+        "date": "2026-11-18T02:47:58Z",
+        "url": "https://github.com/globalmpc/backendskills/commit/f1e2139bb8ba98c6534b6af3fb63d1240dc9bfac",
+        "license": "MIT",
+        "default_branch": "main"
+      },
+      {
+        "repository": "dash0hq/agent-skills",
+        "revision": "845df26b4c740839442050c99f6739bedcaec3e0",
+        "date": "2026-12-03T17:18:10Z",
+        "url": "https://github.com/dash0hq/agent-skills/commit/845df26b4c740839442050c99f6739bedcaec3e0",
+        "license": "Apache-2.0",
+        "default_branch": "main"
+      },
+      {
+        "repository": "ollygarden/opentelemetry-agent-skills",
+        "revision": "1d1d154e5e27ef43fb5d1027e330aa2d699c162a",
+        "date": "2026-12-05T06:10:04Z",
+        "url": "https://github.com/ollygarden/opentelemetry-agent-skills/commit/1d1d154e5e27ef43fb5d1027e330aa2d699c162a",
+        "license": "Apache-2.0",
+        "default_branch": "main"
+      }
+    ]
+  }
 }

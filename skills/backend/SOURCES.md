@@ -20,3 +20,10 @@ Rewritten in our own words. Only MIT-licensed text was read closely; everything 
 ## Not used
 
 Trail of Bits and OWASP cheat-sheet text (CC BY-SA), HashiCorp material (MPL), unlicensed repositories.
+
+## Upstream check 2026-12-05
+
+Heads inspected are listed in `docs/research-heads.json` under `inspected_2026_12_05`. Permalinks are at the inspected revision. "Unchanged" means the file blob matches the revision recorded on 2026-10-22.
+
+- globalmpc/backendskills (MIT): [skills/api-endpoint/SKILL.md](https://github.com/globalmpc/backendskills/blob/f1e2139bb8ba98c6534b6af3fb63d1240dc9bfac/skills/api-endpoint/SKILL.md) and [skills/data-integrity/SKILL.md](https://github.com/globalmpc/backendskills/blob/f1e2139bb8ba98c6534b6af3fb63d1240dc9bfac/skills/data-integrity/SKILL.md): no recorded revision to compare; change since last inspection unverified.
+- Legacy suite, AWS, Google SRE, Stripe, Microsoft and Google API guidelines, RFCs, OWASP, Kleppmann: not a repository; no check.

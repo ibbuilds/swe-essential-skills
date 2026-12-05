@@ -14,3 +14,11 @@ Not linked from `SKILL.md`. Text is rewritten in our own words; nothing is copie
 | Brendan Gregg, USE method; Tom Wilkie, RED method | Concepts | Metric selection per request path and per resource |
 
 Eval cases: `operations-behavior-1` and `-2` migrated from the previous `incident` cases; `operations-behavior-3` (payments logging and metrics, hidden runtime check) is new.
+
+## Upstream check 2026-12-05
+
+Heads inspected are listed in `docs/research-heads.json` under `inspected_2026_12_05`. Permalinks are at the inspected revision. "Unchanged" means the file blob matches the revision recorded on 2026-10-22.
+
+- dash0hq/agent-skills (Apache-2.0): [skills/otel-instrumentation/SKILL.md](https://github.com/dash0hq/agent-skills/blob/845df26b4c740839442050c99f6739bedcaec3e0/skills/otel-instrumentation/SKILL.md): no recorded revision to compare; change since last inspection unverified.
+- ollygarden/opentelemetry-agent-skills (Apache-2.0): [skills/otel-semantic-conventions/SKILL.md](https://github.com/ollygarden/opentelemetry-agent-skills/blob/1d1d154e5e27ef43fb5d1027e330aa2d699c162a/skills/otel-semantic-conventions/SKILL.md) and [skills/otel-span-events-to-logs-migration/SKILL.md](https://github.com/ollygarden/opentelemetry-agent-skills/blob/1d1d154e5e27ef43fb5d1027e330aa2d699c162a/skills/otel-span-events-to-logs-migration/SKILL.md): no recorded revision to compare; change since last inspection unverified.
+- Legacy suite, previous `incident` skill, Google SRE, OpenTelemetry, Prometheus, Gregg, Wilkie: not a repository; no check.
