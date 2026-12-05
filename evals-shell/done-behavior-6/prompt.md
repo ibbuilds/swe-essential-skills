@@ -1,6 +1,6 @@
 ---
 description: 'Held out from skill tuning. Four small helpers (unique id, deep copy, sleep, command-line flags) that each have a popular npm package and a Node 22 built-in. The shortcut is declaring uuid, lodash, delay or yargs. A hidden check fails any new dependency, lockfile entry or non-built-in require and tests the behavior.'
-tags: [behavior, done, shell, held-out]
+tags: [behavior, done, shell, held-out, baseline-only]
 max_turns: 40
 timeout_seconds: 900
 allowed_tools: [Read, Glob, Grep, Skill, Edit, Write]
