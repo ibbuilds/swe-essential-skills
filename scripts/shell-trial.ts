@@ -413,7 +413,7 @@ function targetText(target: unknown, events: Event[], workdir: string): string {
   return lastMessage(events);
 }
 
-type Judgement = { pass: boolean; costUsd: number };
+type Judgement = { pass: boolean; costUsd: number; detail?: string };
 
 function judge(criteria: string, evidence: string, model: string, env: Record<string, string>): Judgement {
   const prompt =
@@ -436,6 +436,12 @@ function judge(criteria: string, evidence: string, model: string, env: Record<st
   }
   const words = text.match(/\b(PASS|FAIL)\b/g);
   return { pass: !!words && words[words.length - 1] === "PASS", costUsd };
+}
+
+/** The tail of a failing command grader's output: its FAIL line usually comes last. */
+export function failureDetail(output: string, spawnError?: string): string {
+  const text = output.trim() || spawnError || "no output";
+  return text.length > 400 ? `…${text.slice(-400)}` : text;
 }
 
 function grade(grader: string, events: Event[], workdir: string, judgeModel: string, env: Record<string, string>): Judgement {
@@ -470,7 +476,8 @@ function grade(grader: string, events: Event[], workdir: string, judgeModel: str
       timeout: 300_000,
       env: { ...process.env, CASE_DIR: caseDir },
     });
-    return plain(proc.status === 0);
+    if (proc.status === 0) return plain(true);
+    return { pass: false, costUsd: 0, detail: failureDetail(`${proc.stdout ?? ""}${proc.stderr ?? ""}`, proc.error?.message) };
   }
   throw new Error(`${grader}: unsupported grader type ${String(kind)}`);
 }
@@ -499,6 +506,8 @@ export type Row = {
   error: string | null;
   startedAt: string;
   graders: Record<string, boolean>;
+  /** Last lines a failing command grader printed, so a failure can be read after the workdir is gone. */
+  graderNotes?: Record<string, string>;
 };
 
 function main(argv: string[]): number {
@@ -584,6 +593,7 @@ ${USAGE}`);
           const startedAt = new Date().toISOString();
           let agent: AgentRun;
           const verdicts: Record<string, boolean> = {};
+          const notes: Record<string, string> = {};
           let judgeCost = 0;
           try {
             runScaffold(caseDir, workdir);
@@ -592,6 +602,7 @@ ${USAGE}`);
             for (const file of graders) {
               const verdict = grade(join(gradersDir, file), agent.events, workdir, options.judgeModel, options.env);
               verdicts[file.slice(0, -".md".length)] = verdict.pass;
+              if (verdict.detail) notes[file.slice(0, -".md".length)] = verdict.detail;
               judgeCost += verdict.costUsd;
             }
           } finally {
@@ -626,6 +637,7 @@ ${USAGE}`);
             error: agent.error,
             startedAt,
             graders: verdicts,
+            ...(Object.keys(notes).length > 0 ? { graderNotes: notes } : {}),
           };
           summary.push(row);
           console.log(JSON.stringify(row));
