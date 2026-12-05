@@ -540,7 +540,12 @@ function main(argv: string[]): number {
   const arms = values.arms.split(",");
   try {
     for (const arm of arms) pluginDirFor(arm, values.current);
-    if (values.current) pluginRoots.push(resolve(values.current));
+    if (values.current) {
+      const current = resolve(values.current);
+      if (current === ROOT) throw new Error("--current must be the released plugin's own checkout, not this one");
+      if (!existsSync(join(current, ".claude-plugin", "plugin.json"))) throw new Error(`--current has no .claude-plugin/plugin.json: ${current}`);
+      pluginRoots.push(current);
+    }
   } catch (error) {
     console.error(`${(error as Error).message}
 
