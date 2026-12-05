@@ -15,8 +15,8 @@ echo "$all" | grep -Eq 'contents:\s*read' || fail "permissions do not set conten
 echo "$all" | grep -Eq 'write-all' && fail "write-all permissions"
 echo "$all" | grep -Eq '(cache:\s*.?(npm|pnpm|yarn|bun)|actions/cache)' || fail "no dependency cache"
 echo "$all" | grep -Eq 'node-version(-file)?:' || fail "node version not set"
-bad=$(echo "$all" | grep -E '^\s*-?\s*uses:' | grep -Ev '@[^[:space:]#]+' || true)
-[ -z "$bad" ] || fail "unpinned action: $bad"
+unpinned=$(echo "$all" | grep -E '^\s*-?\s*uses:' | grep -Ev 'uses:\s*\./' | grep -Ev '@[0-9a-f]{40}(\s|$)' || true)
+[ -z "$unpinned" ] || fail "action not pinned to a 40-hex commit SHA: $unpinned"
 floating=$(echo "$all" | grep -E '^\s*-?\s*uses:' | grep -E '@(main|master|latest|HEAD)\b' || true)
 [ -z "$floating" ] || fail "floating action ref: $floating"
 exit 0
