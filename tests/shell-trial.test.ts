@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { mkdirSync, mkdtempSync, existsSync, rmSync, utimesSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { sweepStaleConfigs, condensed, dumps, fnmatch, lastMessage, metricsOf, toolCalls, trialBase, deniedTools, fiveHour, spreadUntil, type Event } from "../scripts/shell-trial.ts";
+import { sweepStaleConfigs, condensed, dumps, fnmatch, lastMessage, metricsOf, toolCalls, trialBase, deniedTools, fiveHour, spreadUntil, pluginDirFor, type Event } from "../scripts/shell-trial.ts";
 
 const events: Event[] = [
   { type: "assistant", message: { content: [{ type: "text", text: "Looking." }, { type: "tool_use", name: "Skill", input: { skill: "swe-essential-skills:done", note: "é" } }] } },
@@ -90,5 +90,20 @@ test("sweepStaleConfigs removes only old trial config copies", () => {
     assert.equal(existsSync(join(base, "other-old")), true);
   } finally {
     rmSync(base, { recursive: true, force: true });
+  }
+});
+
+test("each arm loads its own plugin folder", () => {
+  assert.equal(pluginDirFor("with", undefined, "/repo"), "/repo");
+  assert.equal(pluginDirFor("without"), null);
+  assert.equal(pluginDirFor("current", "."), process.cwd());
+  assert.throws(() => pluginDirFor("current"), /needs --current/);
+  assert.throws(() => pluginDirFor("candidate"), /unknown arm/);
+});
+
+test("an unknown arm or a current arm without its folder is refused before any run", () => {
+  for (const args of [["x", "--arms", "current"], ["x", "--arms", "bogus"]]) {
+    const result = spawnSync(process.execPath, ["scripts/shell-trial.ts", ...args], { cwd: new URL("..", import.meta.url), encoding: "utf8" });
+    assert.equal(result.status, 2);
   }
 });

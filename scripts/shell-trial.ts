@@ -53,7 +53,9 @@ const USAGE = `Usage: node scripts/shell-trial.ts <case-glob> [options]
 
 Options:
   --runs N            runs per case and arm (default 1)
-  --arms A,B          arms to run: with, without (default with,without)
+  --arms A,B          arms to run: with, without, current (default with,without)
+  --current DIR       plugin folder for the current arm: a released copy of this plugin,
+                      so one trial compares no plugin, the release and this candidate
   --model M           agent model (default opus)
   --judge-model M     judge model for llm graders (default haiku)
   --budget USD        max USD per agent run (default 2)
@@ -217,7 +219,18 @@ function parseEvents(stdout: string): Event[] {
 
 type AgentRun = { events: Event[]; wallSeconds: number; error: string | null };
 
-type TrialOptions = { model: string; judgeModel: string; budget: number; env: Record<string, string> };
+type TrialOptions = { model: string; judgeModel: string; budget: number; env: Record<string, string>; currentDir?: string };
+
+/** The plugin folder an arm loads: this checkout for with, the --current folder for current, none for without. */
+export function pluginDirFor(arm: string, currentDir?: string, root: string = ROOT): string | null {
+  if (arm === "with") return root;
+  if (arm === "current") {
+    if (!currentDir) throw new Error("the current arm needs --current <plugin folder>");
+    return resolve(currentDir);
+  }
+  if (arm === "without") return null;
+  throw new Error(`unknown arm ${arm}: use with, without or current`);
+}
 
 function runClaude(prompt: string, meta: Fields, workdir: string, arm: string, options: TrialOptions, tracePath: string): AgentRun {
   const allowed = (Array.isArray(meta["allowed_tools"]) ? meta["allowed_tools"] : []) as string[];
@@ -231,7 +244,8 @@ function runClaude(prompt: string, meta: Fields, workdir: string, arm: string, o
     "--allowedTools", tools.join(","),
     "--model", options.model,
   ];
-  if (arm === "with") args.push("--plugin-dir", ROOT);
+  const pluginDir = pluginDirFor(arm, options.currentDir);
+  if (pluginDir) args.push("--plugin-dir", pluginDir);
   args.push("--settings", JSON.stringify(GUARD_SETTINGS));
   const started = Date.now();
   // Stream the events to disk as they arrive: if the run still kills this process, the trace up to that point survives.
@@ -491,6 +505,7 @@ function main(argv: string[]): number {
         "clean-home": { type: "boolean", default: false },
         "pause-at": { type: "string", default: "0.85" },
         burst: { type: "boolean", default: false },
+        current: { type: "string" },
         help: { type: "boolean", short: "h", default: false },
       },
     });
@@ -512,6 +527,14 @@ function main(argv: string[]): number {
     return 2;
   }
   const arms = values.arms.split(",");
+  try {
+    for (const arm of arms) pluginDirFor(arm, values.current);
+  } catch (error) {
+    console.error(`${(error as Error).message}
+
+${USAGE}`);
+    return 2;
+  }
 
   const cases = readdirSync(CASES)
     .sort()
@@ -528,7 +551,7 @@ function main(argv: string[]): number {
     outDir = mkdtempSync(join(RESULTS, `${stamp}-`));
   }
   const cleanHome = values["clean-home"] ? makeCleanHome() : null;
-  const options: TrialOptions = { model: values.model, judgeModel: values["judge-model"], budget, env: cleanHome?.env ?? {} };
+  const options: TrialOptions = { model: values.model, judgeModel: values["judge-model"], budget, env: cleanHome?.env ?? {}, currentDir: values.current };
   const summary: Row[] = [];
   let stopped = false;
   try {
