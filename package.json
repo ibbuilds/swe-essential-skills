@@ -12,7 +12,8 @@
     "validate": "claude plugin validate . --strict",
     "eval:summary": "node scripts/eval-summary.ts evals/results evals-shell/results --out evals/RESULTS.md --default-model claude-opus-5-5",
     "trial": "node scripts/shell-trial.ts",
-    "check:refs": "node scripts/check-references.ts"
+    "check:refs": "node scripts/check-references.ts",
+    "eval:clean": "node scripts/plugin-eval-clean.ts"
   },
   "devDependencies": {
     "@types/node": "26.6.11",

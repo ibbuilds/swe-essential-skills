@@ -114,3 +114,9 @@ test("trial folders also stay outside the current arm's plugin", () => {
   assert.equal(trialBase(tmp, a), tmp);
   assert.notEqual(trialBase(tmp, [a, b]), tmp);
 });
+
+test("the clean plugin-eval wrapper refuses to run without arguments", () => {
+  const result = spawnSync(process.execPath, ["scripts/plugin-eval-clean.ts"], { cwd: new URL("..", import.meta.url), encoding: "utf8" });
+  assert.equal(result.status, 2);
+  assert.match(result.stderr, /plugin path/);
+});
