@@ -280,7 +280,7 @@ function runClaude(prompt: string, meta: Fields, workdir: string, arm: string, o
   let error: string | null = null;
   if (proc.error) error = proc.error.message;
   else if (!events.some((event) => event.type === "result")) error = `no result event (exit ${proc.status}): ${stderr.trim().slice(0, 300)}`;
-  else error = fiveHour(events)?.status === "rejected" ? "rate limited: 5-hour window" : deniedTools(events);
+  else error = fiveHour(events)?.status === "rejected" ? "rate limited: 5-hour window" : noModelCall(events) ?? deniedTools(events);
   return { events, wallSeconds, error };
 }
 
@@ -381,6 +381,12 @@ export function condensed(events: Event[]): string {
 export function lastMessage(events: Event[]): string {
   for (const event of [...events].reverse()) if (event.type === "result") return event.result || "";
   return "";
+}
+
+/** A run that produced no output tokens at zero cost never reached the model (exhausted window, refused login). */
+export function noModelCall(events: Event[]): string | null {
+  const { costUsd, outputTokens } = metricsOf(events);
+  return costUsd === 0 && !outputTokens ? "no model call" : null;
 }
 
 /** Cost, token and turn counts from the final `result` event of a stream-json run. */
