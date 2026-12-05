@@ -34,8 +34,8 @@ Reviewed and not adopted as workflows. The user controls the order of work; thes
 | --- | --- |
 | [GSD](https://github.com/open-gsd/gsd-core) (successor of the archived get-shit-done) | Its verifier's "fixture must not do the real entry path's setup" check informs `done`. Phase orchestration left out. |
 | [BMAD Method](https://github.com/bmad-code-org/BMAD-METHOD), [wshobson/agents](https://github.com/wshobson/agents) | Persona agents and agile ceremonies; no mechanism found that improved an outcome here. |
-| [HumanLayer](https://github.com/humanlayer/advanced-context-engineering-for-coding-agents) | Research-plan-implement context discipline; handoffs belong to pm-essential-skills (`pause`). |
-| [GStack](https://github.com/garrytan/gstack), [Compound Engineering](https://github.com/EveryInc/compound-engineering-plugin) | Role-based review and plan/work/review/compound loops. Their review and QA steps overlap built-in `/code-review`, `/verify` and `run`; capturing lessons overlaps pm-essential-skills (`never-again`). |
+| [HumanLayer](https://github.com/humanlayer/advanced-context-engineering-for-coding-agents) | Research-plan-implement context discipline; session handoffs are out of scope for this pack. |
+| [GStack](https://github.com/garrytan/gstack), [Compound Engineering](https://github.com/EveryInc/compound-engineering-plugin) | Role-based review and plan/work/review/compound loops. Their review and QA steps overlap built-in `/code-review`, `/verify` and `run`; capturing lessons is out of scope for this pack. |
 | [Ponytail](https://github.com/DietrichGebert/ponytail), Karpathy guidelines | Restraint and minimal diffs. Claude already scored 1.00 on scope and reuse cases without a skill (`scope-behavior-1`, `reuse-behavior-1`), so no skill was built. |
 | Loopkit, QStack, Interlock | Supplied as leads; no public implementation was found to inspect. |
 

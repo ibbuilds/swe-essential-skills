@@ -1,4 +1,4 @@
-// Copied from pm-essential-skills/scripts/yaml-subset.ts; keep the two in sync.
+// Originally copied from a sibling project; maintained here on its own.
 // Parser for the small YAML subset that SKILL.md frontmatter, prompt.md, grader and case.yaml files use.
 // Supported: `key: value` mappings, one or more levels of nested mappings, block lists (`- item`),
 // plain / 'single' / "double" quoted scalars (including '' escapes), inline [a, b] and { k: v } collections,
