@@ -20,8 +20,14 @@ function main(argv: string[]): number {
     return 2;
   }
   const home = makeCleanHome();
+  const stop = (): void => {
+    home.close();
+    process.exit(130);
+  };
+  process.once("SIGINT", stop).once("SIGTERM", stop);
   try {
     const result = spawnSync("claude", args, { stdio: "inherit", env: { ...process.env, ...home.env } });
+    if (result.error) console.error(`could not start claude: ${result.error.message}`);
     return result.status ?? 1;
   } finally {
     home.close();

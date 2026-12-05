@@ -9,7 +9,7 @@ metadata:
 
 ## Pipeline, image, infrastructure rules
 
-- **Workflows** ([CI.md](CI.md)). Pin each action to a full commit SHA, resolved not recalled, version in a comment: a hijacked tag runs with your secrets. `permissions: contents: read` at workflow level, widened per job. Secrets only through `env`, never in script text or `echo`. The deploy job `needs:` the tests, runs on `push` to main only, in a `concurrency` group with `cancel-in-progress: false`. Lockfile installs only (`npm ci`, `--locked`). Never run PR code under `pull_request_target`; never put `${{ github.event.* }}` text into a script or an agent prompt.
+- **Workflows** ([CI.md](CI.md)). Pin each action to a full commit SHA, resolved not recalled, version in a comment: a hijacked tag runs with your secrets. `permissions: contents: read` at workflow level, widened per job. Secrets only through `env`, never in script text or `echo`. The deploy job `needs:` the tests, runs on `push` to main only, in a `concurrency` group with `cancel-in-progress: false`. Lockfile installs only (`npm ci`, `cargo build --locked`). Never run PR code under `pull_request_target`; never put `${{ github.event.* }}` text into a script or an agent prompt.
 - **Images** ([CONTAINERS.md](CONTAINERS.md)). Multi-stage, pinned small base, lockfile install, production dependencies only, non-root `USER`, exec-form `CMD` so SIGTERM arrives, a runnable health check, `.dockerignore`.
 - **Infrastructure** ([IAC.md](IAC.md)). Read the saved plan before applying: look for replaced or destroyed stateful resources. Locked remote state, least-privilege roles.
 
