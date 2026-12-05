@@ -21,8 +21,8 @@ Skills start on their own when a request or Claude's next step matches them. You
 
 | Stage | Skill | Left to Claude Code or another pack |
 | --- | --- | --- |
-| Requirements | `tickets` | Specs, product discovery and strategy: [pm-essential-skills](https://github.com/ibbuilds/pm-essential-skills) |
-| Technology choice and design | `architecture` | Choosing a package: Claude Code alone (see Results) |
+| Requirements | `tickets` | Whether to build and in what order: [pm-essential-skills](https://github.com/ibbuilds/pm-essential-skills) (`discover`, `plan-first`). Writing the spec: Claude Code alone; `spec` was retired (see Results) |
+| Technology choice and design | `architecture` (including the library ladder: platform, locked dependency, local code, new package) | Typosquats and tampered lockfiles: Claude Code alone (see Results) |
 | Repository foundations | `foundations` | `/init` for the agent file |
 | Construction | `testing`, `backend`, `database`, `frontend`, `llm-feature` | `claude-api` for the Anthropic SDK |
 | Debugging | `diagnose` | `/debug` for Claude Code itself |
@@ -165,9 +165,31 @@ Ideas are adapted, cut to what Claude does not already do and checked against a 
 - OWASP (Top 10, ASVS, LLM Top 10), WCAG 2.2, The Twelve-Factor App, OpenSSF Scorecard, DORA and AWS Well-Architected: thresholds and controls cited in the skills that use them.
 - This repository's earlier eighteen-skill suite (commit [`35cc01c`](https://github.com/ibbuilds/swe-essential-skills/tree/35cc01c)): lifecycle research recovered into the reference files of most skills.
 
+### Sources by skill
+
+Main upstream files at the revision last inspected (2026-12-05), and each skill's full record. A `SOURCES.md` lists every source, its license, what it contributed and what was rejected; [docs/MAINTENANCE.md](docs/MAINTENANCE.md) is how they are re-checked.
+
+| Skill | Main upstream sources | Record |
+| --- | --- | --- |
+| `tickets` | [mattpocock to-tickets](https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/engineering/to-tickets/SKILL.md); [addyosmani planning-and-task-breakdown](https://github.com/addyosmani/agent-skills/blob/57d90c8b288b6d87787e6451f24af6e095ef4488/skills/planning-and-task-breakdown/SKILL.md) | [SOURCES.md](skills/tickets/SOURCES.md) |
+| `architecture` | [mattpocock codebase-design](https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/engineering/codebase-design/SKILL.md); [addyosmani api-and-interface-design](https://github.com/addyosmani/agent-skills/blob/57d90c8b288b6d87787e6451f24af6e095ef4488/skills/api-and-interface-design/SKILL.md) | [SOURCES.md](skills/architecture/SOURCES.md) |
+| `foundations` | [addyosmani ci-cd-and-automation](https://github.com/addyosmani/agent-skills/blob/57d90c8b288b6d87787e6451f24af6e095ef4488/skills/ci-cd-and-automation/SKILL.md); cursor/plugins pstack (concepts) | [SOURCES.md](skills/foundations/SOURCES.md) |
+| `testing` | [superpowers test-driven-development](https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/skills/test-driven-development/SKILL.md); [mattpocock tdd](https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/engineering/tdd/SKILL.md); [trailofbits property-based-testing](https://github.com/trailofbits/skills/blob/149d7b21f4067765b82e67029730b42d228ef4b4/plugins/property-based-testing/skills/property-based-testing/SKILL.md) (concepts) | [SOURCES.md](skills/testing/SOURCES.md) |
+| `backend` | [backendskills api-endpoint](https://github.com/globalmpc/backendskills/blob/f1e2139bb8ba98c6534b6af3fb63d1240dc9bfac/skills/api-endpoint/SKILL.md); AWS Builders' Library, RFC 9110/9457 | [SOURCES.md](skills/backend/SOURCES.md) |
+| `database` | [supabase postgres-best-practices](https://github.com/supabase/agent-skills/blob/c9be0e931b7930f7d02126d04774d904c381e7d7/skills/supabase-postgres-best-practices/SKILL.md); [microsoft postgresql-best-practices](https://github.com/microsoft/postgres-skills/blob/eb191ef09bc0a71c64a3916e5ac9f094021e1c7e/plugin/skills/postgresql-best-practices/SKILL.md) | [SOURCES.md](skills/database/SOURCES.md) |
+| `frontend` | [web-quality core-web-vitals](https://github.com/addyosmani/web-quality-skills/blob/afa8da942115f2961fdbfa80807ea0b232ff6c00/skills/core-web-vitals/SKILL.md); vercel-labs/agent-skills React rules, WCAG 2.2 | [SOURCES.md](skills/frontend/SOURCES.md) |
+| `llm-feature` | [evals-skills error-discovery](https://github.com/ai-evals-course/evals-skills/blob/80d5f7b0127c7572ed9e9339937adbfd7240ffeb/skills/error-discovery/SKILL.md); OWASP LLM Top 10 | [SOURCES.md](skills/llm-feature/SOURCES.md) |
+| `security` | [sentry secret-serialization](https://github.com/getsentry/skills/blob/a582c51ee29d0f35e6ac321340796f77d43da733/skills/secret-serialization/SKILL.md); [openai security-threat-model](https://github.com/openai/skills/blob/49f948faa9258a0c61caceaf225e179651397431/skills/.curated/security-threat-model/SKILL.md); OWASP ASVS | [SOURCES.md](skills/security/SOURCES.md) |
+| `diagnose` | [mattpocock diagnosing-bugs](https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/engineering/diagnosing-bugs/SKILL.md); [superpowers systematic-debugging](https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/skills/systematic-debugging/SKILL.md); [trailofbits variant-analysis](https://github.com/trailofbits/skills/blob/149d7b21f4067765b82e67029730b42d228ef4b4/plugins/variant-analysis/skills/variant-analysis/SKILL.md) (concepts) | [SOURCES.md](skills/diagnose/SOURCES.md) |
+| `refactor` | Fowler *Refactoring*, Beck *Tidy First?*, Feathers, Ousterhout, Tornhill; mattpocock/skills (concepts) | [SOURCES.md](skills/refactor/SOURCES.md) |
+| `performance` | [addyosmani performance-optimization](https://github.com/addyosmani/agent-skills/blob/57d90c8b288b6d87787e6451f24af6e095ef4488/skills/performance-optimization/SKILL.md); [web-quality performance](https://github.com/addyosmani/web-quality-skills/blob/afa8da942115f2961fdbfa80807ea0b232ff6c00/skills/performance/SKILL.md) | [SOURCES.md](skills/performance/SOURCES.md) |
+| `done` | [superpowers verification-before-completion](https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/skills/verification-before-completion/SKILL.md); [get-shit-done gsd-verifier](https://github.com/gsd-build/get-shit-done/blob/bdcaab2c752d9a33a1a1ca9acf3a3c81fb991815/agents/gsd-verifier.md) | [SOURCES.md](skills/done/SOURCES.md) |
+| `ship` | [openai gh-fix-ci](https://github.com/openai/skills/blob/49f948faa9258a0c61caceaf225e179651397431/skills/.curated/gh-fix-ci/SKILL.md); [sentry iterate-pr](https://github.com/getsentry/skills/blob/a582c51ee29d0f35e6ac321340796f77d43da733/skills/iterate-pr/SKILL.md); [trailofbits agentic-actions-auditor](https://github.com/trailofbits/skills/blob/149d7b21f4067765b82e67029730b42d228ef4b4/plugins/agentic-actions-auditor/skills/agentic-actions-auditor/SKILL.md) (concepts) | [SOURCES.md](skills/ship/SOURCES.md) |
+| `operations` | [dash0 otel-instrumentation](https://github.com/dash0hq/agent-skills/blob/845df26b4c740839442050c99f6739bedcaec3e0/skills/otel-instrumentation/SKILL.md); [ollygarden otel-semantic-conventions](https://github.com/ollygarden/opentelemetry-agent-skills/blob/1d1d154e5e27ef43fb5d1027e330aa2d699c162a/skills/otel-semantic-conventions/SKILL.md); Google SRE books | [SOURCES.md](skills/operations/SOURCES.md) |
+
 ## Development
 
-[.claude/CLAUDE.md](.claude/CLAUDE.md) has the skill standard, the checks and the eval pitfalls.
+[.claude/CLAUDE.md](.claude/CLAUDE.md) has the skill standard, the checks and the eval pitfalls; [docs/MAINTENANCE.md](docs/MAINTENANCE.md) the owner-started upstream review.
 
 ## License
 
