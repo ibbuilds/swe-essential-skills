@@ -21,3 +21,13 @@ Numbers that change over time (hashing parameters, cloud metadata addresses) are
 ## Evidence this skill is measured against
 
 Behavior cases `evals-shell/security-behavior-5` to `-12` run exploit-style hidden checks. See the report for per-arm results. An earlier `security` skill was removed because it tied the no-skill baseline on review-style cases; this one covers building and threat modelling, and diff review stays with the built-in `/security-review`.
+
+## Upstream check 2026-12-05
+
+Heads inspected are listed in `docs/research-heads.json` under `inspected_2026_12_05`. Permalinks are at the inspected revision. "Unchanged" means the file blob matches the revision recorded on 2026-10-22.
+
+- getsentry/skills (Apache-2.0): [skills/secret-serialization/SKILL.md](https://github.com/getsentry/skills/blob/a582c51ee29d0f35e6ac321340796f77d43da733/skills/secret-serialization/SKILL.md), [skills/security-review/SKILL.md](https://github.com/getsentry/skills/blob/a582c51ee29d0f35e6ac321340796f77d43da733/skills/security-review/SKILL.md), [skills/gha-security-review/SKILL.md](https://github.com/getsentry/skills/blob/a582c51ee29d0f35e6ac321340796f77d43da733/skills/gha-security-review/SKILL.md): no recorded revision to compare; change since last inspection unverified.
+- openai/skills (Apache-2.0, per-skill `LICENSE.txt` verified; no repository-level license): [skills/.curated/security-threat-model/SKILL.md](https://github.com/openai/skills/blob/49f948faa9258a0c61caceaf225e179651397431/skills/.curated/security-threat-model/SKILL.md) and [skills/.curated/security-best-practices/SKILL.md](https://github.com/openai/skills/blob/49f948faa9258a0c61caceaf225e179651397431/skills/.curated/security-best-practices/SKILL.md): unchanged since last inspection (repository head is the recorded revision 49f948f).
+- trailofbits/skills (CC-BY-SA-4.0, concepts only): [plugins/agentic-actions-auditor/skills/agentic-actions-auditor/SKILL.md](https://github.com/trailofbits/skills/blob/149d7b21f4067765b82e67029730b42d228ef4b4/plugins/agentic-actions-auditor/skills/agentic-actions-auditor/SKILL.md) and [plugins/sharp-edges/skills/sharp-edges/SKILL.md](https://github.com/trailofbits/skills/blob/149d7b21f4067765b82e67029730b42d228ef4b4/plugins/sharp-edges/skills/sharp-edges/SKILL.md): unchanged since last inspection.
+- docs/REFERENCES.md also lists cloudflare/security-audit-skill (MIT) for `security`: [skills/security-audit/SKILL.md](https://github.com/cloudflare/security-audit-skill/blob/c1c8a8c1471069fb0e188eeaff69b8e8db6564a8/skills/security-audit/SKILL.md): unchanged since last inspection (head c1c8a8c is the recorded revision).
+- OWASP, Willison, Shostack, Veracode, legacy suite: not a repository; no check.

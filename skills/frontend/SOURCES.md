@@ -16,3 +16,12 @@ Everything is rewritten in our own words. Nothing is copied.
 | AWS Builders' Library, "Making retries safe with idempotent APIs" | Concept only | Idempotency key per intent |
 
 Unverified numbers: the roughly 200 KB first-route JavaScript budget is a common heuristic, and automation catching "a third to a half" of accessibility issues is an approximation from vendor studies. Both are labelled as such in the skill.
+
+## Upstream check 2026-12-05
+
+Heads inspected are listed in `docs/research-heads.json` under `inspected_2026_12_05`. Permalinks are at the inspected revision. "Unchanged" means the file blob matches the revision recorded on 2026-10-22.
+
+- vercel-labs/agent-skills: [skills/react-best-practices/SKILL.md](https://github.com/vercel-labs/agent-skills/blob/5a37a6329fbad3666c3207392a6a7c0110e92efb/skills/react-best-practices/SKILL.md) and its `rules/` files (76 files): unchanged since last inspection. License: the repository has no license file; MIT is declared in the skill frontmatter.
+- vercel-labs/agent-skills: [skills/web-design-guidelines/SKILL.md](https://github.com/vercel-labs/agent-skills/blob/5a37a6329fbad3666c3207392a6a7c0110e92efb/skills/web-design-guidelines/SKILL.md): changed: the guidelines are now bundled at a pinned revision (`references/command.md`) instead of fetched from `main` at run time (f766b64, 2026-11-09); license still not verified (no repository license, none in frontmatter); not adopted.
+- addyosmani/web-quality-skills (MIT): [skills/core-web-vitals/SKILL.md](https://github.com/addyosmani/web-quality-skills/blob/afa8da942115f2961fdbfa80807ea0b232ff6c00/skills/core-web-vitals/SKILL.md), [skills/accessibility/SKILL.md](https://github.com/addyosmani/web-quality-skills/blob/afa8da942115f2961fdbfa80807ea0b232ff6c00/skills/accessibility/SKILL.md), [skills/performance/SKILL.md](https://github.com/addyosmani/web-quality-skills/blob/afa8da942115f2961fdbfa80807ea0b232ff6c00/skills/performance/SKILL.md): no recorded revision to compare; change since last inspection unverified.
+- Legacy suite, this repository's `done/UI.md`, W3C, web.dev, React and AWS documentation: not a repository; no check.

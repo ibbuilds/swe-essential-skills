@@ -8,3 +8,12 @@ Rewritten in our own words; nothing is copied. Concepts only where the license r
 - Trail of Bits `skills` (CC-BY-SA 4.0), concepts only: variant analysis (describe the causal mistake, calibrate the query on the known instance, report the search boundary) and post-patch checking.
 - General practice: `git bisect run` exit codes (git documentation), delta debugging (Zeller), the rule of three for confidence from zero failures in n runs.
 - Evidence from this repository's own runs: the diagnose baseline never wrote the failing test first (0 of 3); the narrowed-to-the-reported-file miss behind the "same defect elsewhere" step; `evals-shell/diagnose-behavior-*` for the timezone, shared-helper and check-then-act cases.
+
+## Upstream check 2026-12-05
+
+Heads inspected are listed in `docs/research-heads.json` under `inspected_2026_12_05`. Permalinks are at the inspected revision. "Unchanged" means the file blob matches the revision recorded on 2026-10-22.
+
+- mattpocock/skills (MIT): [skills/engineering/diagnosing-bugs/SKILL.md](https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/engineering/diagnosing-bugs/SKILL.md): unchanged since last inspection.
+- obra/superpowers (MIT): [skills/systematic-debugging/SKILL.md](https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/skills/systematic-debugging/SKILL.md): unchanged since last inspection (the pressure-scenario test files moved out of the skill folder into `tests/`).
+- trailofbits/skills (CC-BY-SA-4.0, concepts only): [plugins/variant-analysis/skills/variant-analysis/SKILL.md](https://github.com/trailofbits/skills/blob/149d7b21f4067765b82e67029730b42d228ef4b4/plugins/variant-analysis/skills/variant-analysis/SKILL.md) and [plugins/post-patch-validation/skills/post-patch-validation/SKILL.md](https://github.com/trailofbits/skills/blob/149d7b21f4067765b82e67029730b42d228ef4b4/plugins/post-patch-validation/skills/post-patch-validation/SKILL.md): unchanged since last inspection.
+- Legacy suite, git documentation, Zeller, own run evidence: not a repository; no check.
