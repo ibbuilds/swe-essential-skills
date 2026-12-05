@@ -30,9 +30,14 @@ const ROOT = resolve(import.meta.dirname, "..");
 
 // Trial folders must sit outside the plugin: Claude Code refuses writes inside a loaded --plugin-dir,
 // which would fail every edit in the with arm only. Claude Code can point TMP into the repo, so fall back.
-export function trialBase(tmp: string = tmpdir(), root: string = ROOT): string {
-  const rel = relative(root, tmp);
-  const inside = rel === "" || (!rel.startsWith("..") && !isAbsolute(rel));
+// The current arm loads a second plugin folder (--current), which must be avoided the same way.
+const pluginRoots: string[] = [ROOT];
+export function trialBase(tmp: string = tmpdir(), root: string | string[] = pluginRoots): string {
+  const roots = Array.isArray(root) ? root : [root];
+  const inside = roots.some((dir) => {
+    const rel = relative(dir, tmp);
+    return rel === "" || (!rel.startsWith("..") && !isAbsolute(rel));
+  });
   if (!inside) return tmp;
   return process.platform === "win32" ? join(homedir(), "AppData", "Local", "Temp") : "/tmp";
 }
@@ -529,6 +534,7 @@ function main(argv: string[]): number {
   const arms = values.arms.split(",");
   try {
     for (const arm of arms) pluginDirFor(arm, values.current);
+    if (values.current) pluginRoots.push(resolve(values.current));
   } catch (error) {
     console.error(`${(error as Error).message}
 
