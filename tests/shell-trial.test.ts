@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { mkdirSync, mkdtempSync, existsSync, rmSync, utimesSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { sweepStaleConfigs, condensed, dumps, fnmatch, lastMessage, metricsOf, toolCalls, trialBase, deniedTools, fiveHour, spreadUntil, pluginDirFor, noModelCall, type Event } from "../scripts/shell-trial.ts";
+import { sweepStaleConfigs, condensed, dumps, fnmatch, lastMessage, metricsOf, toolCalls, trialBase, deniedTools, fiveHour, spreadUntil, pluginDirFor, noModelCall, failureDetail, type Event } from "../scripts/shell-trial.ts";
 
 const events: Event[] = [
   { type: "assistant", message: { content: [{ type: "text", text: "Looking." }, { type: "tool_use", name: "Skill", input: { skill: "swe-essential-skills:done", note: "é" } }] } },
@@ -125,4 +125,11 @@ test("a run that never reached the model is flagged, a real one is not", () => {
   const result = (cost: number, output: number): Event[] => [{ type: "result", total_cost_usd: cost, usage: { output_tokens: output } }];
   assert.equal(noModelCall(result(0, 0)), "no model call");
   assert.equal(noModelCall(result(0.25, 3000)), null);
+});
+
+test("a failing grader keeps the tail of its output", () => {
+  assert.equal(failureDetail("FAIL: no README.md\n"), "FAIL: no README.md");
+  assert.equal(failureDetail("", "spawn bash ENOENT"), "spawn bash ENOENT");
+  const long = failureDetail(`${"x".repeat(1000)}FAIL: last`);
+  assert.ok(long.endsWith("FAIL: last") && long.length === 401);
 });
