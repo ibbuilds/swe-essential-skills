@@ -107,3 +107,10 @@ test("an unknown arm or a current arm without its folder is refused before any r
     assert.equal(result.status, 2);
   }
 });
+
+test("trial folders also stay outside the current arm's plugin", () => {
+  const [a, b] = process.platform === "win32" ? ["E:/candidate", "E:/release"] : ["/candidate", "/release"];
+  const tmp = process.platform === "win32" ? "E:/release/tmp" : "/release/tmp";
+  assert.equal(trialBase(tmp, a), tmp);
+  assert.notEqual(trialBase(tmp, [a, b]), tmp);
+});
