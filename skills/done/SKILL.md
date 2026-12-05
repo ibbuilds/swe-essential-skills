@@ -8,7 +8,7 @@ metadata:
 **Done** means each claim in your last message has evidence from this exact state of the code, that matches what the claim says, and the bar was not lowered to get it.
 
 1. **Check the goal, not the diff.** Write the user's request as checkable outcomes (from the request, spec, issue or commit message), then verify each one against the running code: it exists, it does the real work (not a stub or hard-coded value), it is reachable from a real entry point, and real input reaches real output. Tests written by the author of the change prove what the author thought of. Add the case they did not: the largest input, empty, special characters, the second page, a failure. Depth: [EVIDENCE.md](EVIDENCE.md).
-2. **Match evidence to claim.** Run every gate the repo has (tests, typecheck, lint, build) after the last edit, read the counts (passed, failed, skipped), and quote them.
+2. **Match evidence to claim.** Run every gate the repo has (tests, typecheck, lint, build) after the last edit, read the counts (passed, failed, skipped), and quote them. A test command that skips the changed code's tests: fix it.
 
 | Claim | Needs | Does not show it |
 | --- | --- | --- |
