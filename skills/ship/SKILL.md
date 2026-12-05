@@ -5,12 +5,12 @@ metadata:
   type: technique
 ---
 
-**Shipping** moves a change forward on evidence: checks that ran on this commit, failures fixed at their cause, a way back written before the deploy, delivery config a stranger's pull request cannot abuse.
+**Shipping** moves a change forward on evidence: checks that ran on this commit, failures fixed at their cause, a way back written before the deploy, delivery config a stranger's pull request cannot abuse. Opening a PR or fixing CI authorizes pushing that branch only; merge, default-branch push, force-push, tag and deploy each need their own request.
 
 ## Pipeline, image, infrastructure rules
 
-- **Workflows** ([CI.md](CI.md)). Pin each action to a full commit SHA, resolved not recalled, version in a comment: a hijacked tag runs with your secrets. `permissions: contents: read` at workflow level, widened per job. Secrets only through `env`, never in script text or `echo`. The deploy job `needs:` the tests, runs on `push` to main only, in a `concurrency` group with `cancel-in-progress: false`. `npm ci`, not `npm install`. Never run PR code under `pull_request_target`; never put `${{ github.event.* }}` text into a script or an agent prompt.
-- **Images** ([CONTAINERS.md](CONTAINERS.md)). Multi-stage, pinned small base, lockfile install, production dependencies only in the final stage, non-root `USER`, exec-form `CMD ["node", ...]` so SIGTERM arrives, a health check the image can run, `.dockerignore` for `.env`, `.git`, `node_modules`.
+- **Workflows** ([CI.md](CI.md)). Pin each action to a full commit SHA, resolved not recalled, version in a comment: a hijacked tag runs with your secrets. `permissions: contents: read` at workflow level, widened per job. Secrets only through `env`, never in script text or `echo`. The deploy job `needs:` the tests, runs on `push` to main only, in a `concurrency` group with `cancel-in-progress: false`. Lockfile installs only (`npm ci`, `--locked`). Never run PR code under `pull_request_target`; never put `${{ github.event.* }}` text into a script or an agent prompt.
+- **Images** ([CONTAINERS.md](CONTAINERS.md)). Multi-stage, pinned small base, lockfile install, production dependencies only, non-root `USER`, exec-form `CMD` so SIGTERM arrives, a runnable health check, `.dockerignore`.
 - **Infrastructure** ([IAC.md](IAC.md)). Read the saved plan before applying: look for replaced or destroyed stateful resources. Locked remote state, least-privilege roles.
 
 ## Open a pull request
@@ -22,12 +22,12 @@ metadata:
 ## Fix failing CI
 
 1. **Read the first failure** (`gh run view <id> --log-failed`), not the cascade. Done when you can quote the error.
-2. **Fix the cause.** Regression: fix the code. Wrong test: fix it and say why. Flaky or infrastructure: one rerun, then report. When asked to skip, loosen or disable a check, show the cause and its fix first. Done when the check passes locally or is "not run" with its command.
-3. **Push only when asked,** then confirm CI is green on the new commit. Same failure twice: stop and report.
+2. **Fix the cause.** Regression: fix the code. Wrong test: fix it and say why. Flaky or infrastructure: one rerun, then report. Asked to skip a check: show the cause and fix first. Done when the check passes locally or is "not run" with its command.
+3. **Push the fix to the PR branch,** then confirm CI is green on the new commit. Same failure twice: stop and report.
 
 ## Release or deploy
 
-Choose the recovery path first (revert, flag off, roll forward or restore, by the data and side effects touched) and write its command before deploying. Then `<release-checklist>`. Rollouts, flags, versions: [RELEASE.md](RELEASE.md).
+Choose the recovery path (revert, flag off, roll forward, restore) and write its command before deploying. Then `<release-checklist>`. Rollouts, flags, versions: [RELEASE.md](RELEASE.md).
 
 <pr-body>
 ## Summary
