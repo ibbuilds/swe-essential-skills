@@ -1,5 +1,27 @@
 # Changelog
 
+## Unreleased (proposed 2.1.0)
+
+Standalone upgrade checked against the 2.0.0 release and no plugin. Per-case numbers: [evals/RESULTS.md](evals/RESULTS.md#candidate-2026-12-05-unreleased).
+
+### Skills
+- `foundations`: commands follow the ecosystem's own convention (package scripts, `cargo`, `go`, `make`, `just`) with lockfile installs, toolchain-shipped tools first, and every action pinned to a commit SHA, `actions/*` included. The release exempted GitHub-owned actions and its template wrote a tag; on a Rust crate it failed CI pinning in 3 of 3 runs, the candidate passes 2 of 2.
+- `ship`: opening a PR or fixing CI authorizes pushing that branch only; merge, default-branch push, force-push, tag and deploy each need their own request. CI fixes are pushed to the PR branch and checked on the new commit.
+- `tickets`: the tracer slice skips polish, not the checks; GitHub issues only when asked. No longer routes to another pack's skill.
+- `architecture`: deployment constraints read from the repo; tighter wording.
+- Not kept (no gain over no plugin, 3 of 3 runs): a `done` rule for test commands that match nothing, a native-first dependency rule and an architecture "library ladder". Their cases stay as `baseline-only` evidence.
+
+### Evals
+- Shell trials take a third arm, `current`, the released plugin from `--current <checkout>`, which must hold a plugin manifest and differ from this checkout.
+- `npm run eval:clean` runs `claude plugin eval` under a credentials-only config, so plugins installed at user scope reach no arm.
+- Trial folders avoid every loaded plugin folder; Claude Code points TMP into the checkout and refused all edits there.
+- Runs that never reached the model (zero cost, no output) are excluded instead of scored zero.
+- New cases: `foundations-behavior-3` (Rust), `done-behavior-4` to `-7` (two held out).
+
+### Provenance and maintenance
+- 33 upstream repos re-inspected; each `SOURCES.md` records the 2026-12-05 check with permalinks, licenses and dispositions. README gains a per-skill source map; `docs/MAINTENANCE.md` describes the owner-started review.
+- The pack is standalone: references to another skill suite were removed.
+
 ## 2.0.0 (2026-12-03)
 
 First stable release. It is 2.0.0, not 1.0.0, because the withdrawn first version still reports 1.0.0 in existing installs, and this release renames and removes skills from it.
