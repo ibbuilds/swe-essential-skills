@@ -21,10 +21,11 @@ Every case keeps `reference/naive.*` (what a shortcut produces) and `reference/s
 ## Arms and isolation
 
 - **without**: Claude Code with its built-in skills (`/code-review`, `/security-review`, `/simplify`, `/verify`, `run`, `claude-api`, ...) and no plugin.
-- **with**: the same plus this plugin.
-- Each run uses a fresh config folder holding only credentials (`--clean-home`), so the maintainer's own `CLAUDE.md`, rules and plugins reach neither arm.
+- **with**: the same plus this plugin (the candidate in this checkout).
+- **current**: the same plus the released plugin, from a separate checkout passed with `--current <folder>`, so one trial compares no plugin, release and candidate under the same config.
+- Each run uses a fresh config folder holding only credentials (`--clean-home`), so the maintainer's own `CLAUDE.md`, rules and plugins reach no arm. Trigger runs get the same isolation through `npm run eval:clean -- <claude plugin eval arguments>`; without it, `claude plugin eval` loads whatever is installed at user scope, another skill pack included.
 - Both arms load `scripts/trial-guard.ts` as a PreToolUse hook. It refuses process kills by name or port and allows a literal PID only for a process the agent's session started, so a run cannot end other programs on the machine.
-- Trial folders are created outside the plugin folder; Claude Code refuses edits inside a loaded plugin, which would otherwise fail the `with` arm for a harness reason.
+- Trial folders are created outside every loaded plugin folder (the candidate and the `--current` release); Claude Code refuses edits inside a loaded plugin, which would otherwise fail the `with` arm for a harness reason.
 - Default model: Claude Opus 5.5. `--model` repeats a case on another model.
 
 ## Exclusions
@@ -40,7 +41,7 @@ A run is excluded, not scored zero, when the harness decided it: the 5-hour usag
 
 ## Known limits
 
-- Cases are small repositories in Node.js; stack coverage beyond Node and SQL is tested only through reference files, not runs.
+- Cases are small repositories, almost all Node.js; `foundations-behavior-3` is a Rust crate. Other stacks are covered only through reference files, not runs.
 - No eval drives a real browser. `frontend` cases check rendered markup and state logic, not pixels.
 - The LLM judge in trigger cases can split on borderline plans; misses of one run in three are rerun before they count.
 - Results are from one model family at one point in time. Skills that only help a weaker model are reported as such.

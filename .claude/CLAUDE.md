@@ -39,11 +39,15 @@ npm run validate
 npm run check:refs
 claude plugin eval . --case <case> --runs 3 --scaffold --allow-tools Edit Write --trust-plugin --no-publish --max-cost-usd 5
 npm run trial -- <case-glob> --runs 3 --clean-home --budget <usd>
+npm run trial -- <case-glob> --runs 3 --arms without,current,with --current <release checkout> --clean-home --budget <usd>
+npm run eval:clean -- . --case <glob> --runs 3 --ablation none --trust-plugin --no-publish --max-cost-usd 5
 npm run eval:summary
 ```
 
 `claude plugin eval` runs a no-plugin baseline arm by default; pass `--ablation none` for trigger-only runs. Edit and Write are gated: without `--allow-tools Edit Write` every edit is refused and file graders fail in both arms. LLM graders on `focus: trace` see raw JSON and misjudge long runs; prefer `last_message`, a regex on the trace, or `target: { source: file, path: ... }`. `focus: files` shows only new files, not edits to existing ones; LLM graders reject `target`, so check edited files with a regex grader. Trigger cases run in an empty folder without edit tools: their quality graders must accept a plan, or they measure the sandbox instead of the skill.
 
 Shell trials accept `type: command` graders (a script run in the workdir, `CASE_DIR` set to the case folder). `--clean-home` runs each arm with a config dir holding only credentials, so the maintainer's own `CLAUDE.md`, rules and plugins don't leak into either arm. It needs file-based credentials or `ANTHROPIC_API_KEY`.
+
+The pack is standalone: evaluate it only against its own release and no plugin, in a clean config (`--clean-home`, `eval:clean`), never alongside another skill pack. Upstream re-checks follow [docs/MAINTENANCE.md](../docs/MAINTENANCE.md).
 
 Model-backed evals spend real usage: always pass `--max-cost-usd` or `--budget` and run only the cases you changed.
