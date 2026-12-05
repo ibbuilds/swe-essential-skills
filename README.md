@@ -138,6 +138,8 @@ Removed because Claude did as well without them: `deps` (Opus 14/14 vs 15/15, Ha
 Triggers: 82 of 86 trigger cases fired (or stayed quiet) correctly in all 3 runs, 252 of 258 runs overall. Single-run misses remain on `backend-trigger-direct-1` and two `testing` cases. `frontend-trigger-reworded-1` (a search box showing results for an older query) fires 0 of 3: in the empty eval folder Claude tries to read the code first, is refused, and answers correctly without loading a skill; in a real repo the SessionStart reminder loads the area skill before code is written.
 
 Limits: three runs per arm is enough to see a skill that turns 0/3 into 3/3, not to rank skills with small deltas. Haiku ran only the cases where Opus showed no clear gain. On `testing-behavior-4` (a flaky suite with two causes) Haiku fixes the shared temp file and misses the real-time sleeps with or without the plugin (0/3 each); two extra rules did not change that and were dropped. LLM-judged graders add noise of their own.
+
+Unreleased candidate (2026-12-05), against the 2.0.0 release and no plugin on Opus: on a new Rust case `foundations` passes 2/2 runs vs 0/3 for the release and 0/3 without a plugin, after pinning every action to a commit SHA. Regression checks on `ship`, `tickets`, `architecture` and `foundations` hold or improve. A held-out `done` case (a test script that skips the touched tests) fails 0/3 with and without the plugin and stays open. Details: [evals/RESULTS.md](evals/RESULTS.md#candidate-2026-12-05-unreleased).
 <!-- results:end -->
 
 ## How skills are tested
