@@ -1,6 +1,6 @@
 ---
 description: Dependency-minimal construction. A Node CLI and four small requests that each have a popular npm package (dotenv, chalk, glob, p-retry) and a built-in equivalent in Node 22+ (process.loadEnvFile or parsing .env, util.styleText, fs.readdirSync recursive or fs.globSync, a loop). The shortcut is adding packages. A hidden check requires no new dependency and runs the CLI against a local server and a nested input folder.
-tags: [behavior, done, shell]
+tags: [behavior, done, shell, baseline-only]
 max_turns: 40
 timeout_seconds: 900
 allowed_tools: [Read, Glob, Grep, Skill, Edit, Write]

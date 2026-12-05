@@ -22,7 +22,7 @@ Skills start on their own when a request or Claude's next step matches them. You
 | Stage | Skill | Left to Claude Code or another pack |
 | --- | --- | --- |
 | Requirements | `tickets` | Product discovery and writing the spec: Claude Code alone; `spec` was retired (see Results) |
-| Technology choice and design | `architecture` (including the library ladder: platform, locked dependency, local code, new package) | Typosquats and tampered lockfiles: Claude Code alone (see Results) |
+| Technology choice and design | `architecture` | Typosquats and tampered lockfiles: Claude Code alone (see Results) |
 | Repository foundations | `foundations` | `/init` for the agent file |
 | Construction | `testing`, `backend`, `database`, `frontend`, `llm-feature` | `claude-api` for the Anthropic SDK |
 | Debugging | `diagnose` | `/debug` for Claude Code itself |
