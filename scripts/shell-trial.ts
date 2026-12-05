@@ -160,7 +160,7 @@ export function runScaffold(caseDir: string, workdir: string): void {
 }
 
 // A config directory that holds only the credentials, so the author's user CLAUDE.md, rules and settings cannot load.
-type CleanHome = { env: Record<string, string>; close: () => void };
+export type CleanHome = { env: Record<string, string>; close: () => void };
 
 /** Deletes config copies (with credentials) that a killed trial left behind; no trial runs this long. */
 export function sweepStaleConfigs(base: string, now = Date.now(), maxAgeMs = 12 * 60 * 60 * 1000): string[] {
@@ -179,7 +179,7 @@ export function sweepStaleConfigs(base: string, now = Date.now(), maxAgeMs = 12 
   return removed;
 }
 
-function makeCleanHome(): CleanHome {
+export function makeCleanHome(): CleanHome {
   const source = process.env["CLAUDE_CONFIG_DIR"] || join(homedir(), ".claude");
   const credentials = join(source, ".credentials.json");
   sweepStaleConfigs(trialBase());
