@@ -5,7 +5,7 @@
 - **Same commands as local.** CI runs the scripts from the manifest, so a green local run predicts a green CI run. One job is enough for a small project; split into parallel jobs only when the run exceeds a few minutes.
 - **Triggers:** `pull_request` and `push` to the default branch. Do not use `pull_request_target` for checks that run contributor code; it runs with the base repository's secrets and write token.
 - **Least privilege:** top-level `permissions: contents: read`, and widen per job only for a job that needs it (a release job needing `contents: write`, a deploy job needing `id-token: write`). The default token is otherwise broader than a test job needs.
-- **Pin actions:** pin third-party actions to a full commit SHA with the tag in a comment, because tags can be moved; GitHub-owned actions (`actions/*`) pinned to a major tag are an accepted compromise. Resolve the current version instead of recalling it: `gh api repos/actions/checkout/releases/latest --jq .tag_name`, and the SHA with `gh api repos/<owner>/<repo>/commits/<tag> --jq .sha`. Never use `@main`, `@master` or `@latest`.
+- **Pin actions:** pin every action, GitHub-owned `actions/*` included, to a full commit SHA with the tag in a comment: a tag can be moved, and a moved tag runs with your token. Resolve the current version instead of recalling it: `gh api repos/actions/checkout/releases/latest --jq .tag_name`, and the SHA with `gh api repos/<owner>/<repo>/commits/<tag> --jq .sha`. Never use `@main`, `@master` or `@latest`.
 - **Install from the lockfile:** `npm ci`, `pnpm install --frozen-lockfile`, `yarn install --immutable`, `uv sync --locked`, `cargo test --locked`. A plain `npm install` in CI can drift from what developers tested.
 - **Cache through the setup action:** `actions/setup-node` with `cache: npm` (needs a committed lockfile), `setup-python` with `cache: pip` or `astral-sh/setup-uv` caching, `setup-go` caches by default. The cache key then follows the lockfile hash.
 - **Runtime version from one place:** `node-version-file: .nvmrc` or an explicit version that matches `engines`.
@@ -30,8 +30,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@<current major>
-      - uses: actions/setup-node@<current major>
+      - uses: actions/checkout@<40-hex sha> # v<x.y.z>
+      - uses: actions/setup-node@<40-hex sha> # v<x.y.z>
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -41,7 +41,7 @@ jobs:
       - run: npm run lint
 ```
 
-Replace the `<current major>` placeholders with the versions you resolved. Validate syntax with `actionlint` if it is installed, otherwise re-read the file; you cannot run Actions locally without extra tooling, so say the workflow is unexecuted.
+Replace the `<40-hex sha>` and version placeholders with the commits you resolved. Validate syntax with `actionlint` if it is installed, otherwise re-read the file; you cannot run Actions locally without extra tooling, so say the workflow is unexecuted.
 
 ## Branch protection
 
