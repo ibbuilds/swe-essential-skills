@@ -6,6 +6,8 @@ Standalone upgrade checked against the 2.0.0 release and no plugin. Per-case num
 
 ### Skills
 - `foundations`: commands follow the ecosystem's own convention (package scripts, `cargo`, `go`, `make`, `just`) with lockfile installs, toolchain-shipped tools first, and every action pinned to a commit SHA, `actions/*` included. The release exempted GitHub-owned actions and its template wrote a tag; on a Rust crate it failed CI pinning in 3 of 3 runs, the candidate passes 2 of 2.
+- `done`: a test command that skips the changed code's tests gets fixed, not just reported. Before, every run on a repo whose `npm test` ran only the unit folder noticed the gap, ran the touched tests by hand and left the script (0/3, with or without the plugin); with the rule 2/3. That case was held out at first and is no longer a held-out result.
+- `foundations` also lists each command by name in the agent file and puts the branch-protection advice in the reply.
 - `ship`: opening a PR or fixing CI authorizes pushing that branch only; merge, default-branch push, force-push, tag and deploy each need their own request. CI fixes are pushed to the PR branch and checked on the new commit.
 - `tickets`: the tracer slice skips polish, not the checks; GitHub issues only when asked. No longer routes to another pack's skill.
 - `architecture`: deployment constraints read from the repo; tighter wording.
@@ -15,8 +17,10 @@ Standalone upgrade checked against the 2.0.0 release and no plugin. Per-case num
 - Shell trials take a third arm, `current`, the released plugin from `--current <checkout>`, which must hold a plugin manifest and differ from this checkout.
 - `npm run eval:clean` runs `claude plugin eval` under a credentials-only config, so plugins installed at user scope reach no arm.
 - Trial folders avoid every loaded plugin folder; Claude Code points TMP into the checkout and refused all edits there.
+- Failing command graders keep the tail of their output (`graderNotes`) so a failure can be read after the workdir is gone.
+- `foundations-behavior-1` and `-2` CI graders require commit-SHA pins, matching the skills; their branch-protection regex accepts "Protect `main`".
 - Runs that never reached the model (zero cost, no output) are excluded instead of scored zero.
-- New cases: `foundations-behavior-3` (Rust), `done-behavior-4` to `-7` (two held out).
+- New cases: `foundations-behavior-3` (Rust), `done-behavior-4` to `-8` (`-6` held out; `-7` held out, then tuned on).
 
 ### Provenance and maintenance
 - 33 upstream repos re-inspected; each `SOURCES.md` records the 2026-12-05 check with permalinks, licenses and dispositions. README gains a per-skill source map; `docs/MAINTENANCE.md` describes the owner-started review.
