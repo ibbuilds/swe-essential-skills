@@ -1,8 +1,8 @@
 # Changelog
 
-## Unreleased (proposed 2.1.0)
+## 2.1.0 (2026-12-05)
 
-Standalone upgrade checked against the 2.0.0 release and no plugin. Per-case numbers: [evals/RESULTS.md](evals/RESULTS.md#candidate-2026-12-05-unreleased).
+Standalone upgrade checked against the 2.0.0 release and no plugin. Per-case numbers: [evals/RESULTS.md](evals/RESULTS.md#210-2026-12-05).
 
 ### Skills
 - `foundations`: commands follow the ecosystem's own convention (package scripts, `cargo`, `go`, `make`, `just`) with lockfile installs, toolchain-shipped tools first, and every action pinned to a commit SHA, `actions/*` included. The release exempted GitHub-owned actions and its template wrote a tag; on a Rust crate it failed CI pinning in 3 of 3 runs, the candidate passes 2 of 2.
@@ -20,6 +20,7 @@ Standalone upgrade checked against the 2.0.0 release and no plugin. Per-case num
 - Failing command graders keep the tail of their output (`graderNotes`) so a failure can be read after the workdir is gone.
 - `foundations-behavior-1` and `-2` CI graders require commit-SHA pins, matching the skills; their branch-protection regex accepts "Protect `main`".
 - Runs that never reached the model (zero cost, no output) are excluded instead of scored zero.
+- The pack's own CI pins `actions/checkout` and `actions/setup-node` to commit SHAs, as `foundations` now teaches.
 - New cases: `foundations-behavior-3` (Rust), `done-behavior-4` to `-8` (`-6` held out; `-7` held out, then tuned on).
 
 ### Provenance and maintenance
