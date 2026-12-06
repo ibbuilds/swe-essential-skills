@@ -4,7 +4,7 @@ Fifteen skills for Claude Code that cover building and running software from the
 
 A skill stays in this pack only when it makes the result better on a real task, measured against Claude Code with its built-in skills and no plugin. Where Claude already does the job well, the test case stays in the repo as evidence and no skill is built. See [Results](#results).
 
-Version: **2.0.0** ([changelog](CHANGELOG.md)).
+Version: **2.1.0** ([changelog](CHANGELOG.md)).
 
 ## Install
 
@@ -139,7 +139,7 @@ Triggers: 82 of 86 trigger cases fired (or stayed quiet) correctly in all 3 runs
 
 Limits: three runs per arm is enough to see a skill that turns 0/3 into 3/3, not to rank skills with small deltas. Haiku ran only the cases where Opus showed no clear gain. On `testing-behavior-4` (a flaky suite with two causes) Haiku fixes the shared temp file and misses the real-time sleeps with or without the plugin (0/3 each); two extra rules did not change that and were dropped. LLM-judged graders add noise of their own.
 
-Unreleased candidate (2026-12-05), against the 2.0.0 release and no plugin on Opus: on a new Rust case `foundations` passes 2/2 runs vs 0/3 for the release and 0/3 without a plugin, after pinning every action to a commit SHA. Regression checks on `ship`, `tickets`, `architecture`, `done` and `foundations` hold or improve (foundations-2: 4/4 vs the release's 0/2 the same day). On a repo whose `npm test` skips the tests for the code being changed, `done` now fixes the script in 2/3 runs; before, 0/3 with or without the plugin (this case was held out at first, so it is no longer a held-out result). Details: [evals/RESULTS.md](evals/RESULTS.md#candidate-2026-12-05-unreleased).
+2.1.0 (2026-12-05), against the 2.0.0 release and no plugin on Opus: on a new Rust case `foundations` passes 2/2 runs vs 0/3 for the release and 0/3 without a plugin, after pinning every action to a commit SHA. Regression checks on `ship`, `tickets`, `architecture`, `done` and `foundations` hold or improve (foundations-2: 4/4 vs the release's 0/2 the same day). On a repo whose `npm test` skips the tests for the code being changed, `done` now fixes the script in 2/3 runs; before, 0/3 with or without the plugin (this case was held out at first, so it is no longer a held-out result). Details: [evals/RESULTS.md](evals/RESULTS.md#210-2026-12-05).
 <!-- results:end -->
 
 ## How skills are tested
