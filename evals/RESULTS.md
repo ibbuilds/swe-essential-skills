@@ -289,8 +289,8 @@ Shell trials on Claude Opus 5.5 with `--clean-home`, three arms: no plugin (`wit
 | Case | without | current (2.0.0) | with (candidate) | Note |
 | --- | --- | --- | --- | --- |
 | foundations-behavior-3 (Rust, new) | 0/3, 0.50 | 0/3, 0.75 | 2/2, 1.00 | release left `actions/checkout` on a tag; fixed by SHA-pinning every action |
-| foundations-behavior-1 | – | – | 3/3, 1.00 | regression check |
-| foundations-behavior-2 | – | 0/2, 0.83 | 2/4, 0.88 | no regression; both arms miss one grader at times (historical release 3/3) |
+| foundations-behavior-1 | – | – | 3/3, 1.00 | regression check; rerun 3/3 under the stricter SHA-pin grader |
+| foundations-behavior-2 | – | 0/2, 0.83 | 4/4, 1.00 | final candidate, stricter graders; 2/4 before the agent-file and reply wording fix (three runs excluded for trial-guard kill blocks) |
 | ship-behavior-3 | – | – | 3/3, 1.00 | regression check |
 | ship-behavior-4 | – | – | 2/2, 1.00 | regression check |
 | tickets-behavior-1 | – | – | 3/3, 1.00 | regression check |
@@ -299,7 +299,11 @@ Shell trials on Claude Opus 5.5 with `--clean-home`, three arms: no plugin (`wit
 | done-behavior-4 (native-first, new) | 3/3, 1.00 | – | – | baseline-only; rule not kept |
 | done-behavior-5 (vacuous suite, new) | 3/3, 1.00 | 2/2, 1.00 | – | baseline-only; rule not kept |
 | done-behavior-6 (held out) | 3/3, 1.00 | – | 3/3, 1.00 | baseline-only |
-| done-behavior-7 (held out) | 0/3, 0.00 | – | 0/3, 0.00 | open gap, not tuned on: every run reported that `npm test` skips the touched tests but left the script unchanged |
+| done-behavior-7 (held out, then tuned on) | 0/3, 0.00 | – | 2/3, 0.67 | an earlier candidate whose `done` was identical to the release's scored 0/3: every run reported that `npm test` skips the touched tests but left the script; the added rule "a test command that skips the changed code's tests: fix it" brings 2/3. No longer a held-out result |
+| done-behavior-8 (new, dev) | 3/3, 1.00 | – | 3/3, 1.00 | test script listing files explicitly; 3/3 also before the rule; baseline-only, did not reproduce the done-7 gap |
+| done-behavior-1 / -2 / -3 | – | – | 3/3 each | regression checks for the new `done` rule |
+
+Grader fixes in this round: foundations-1/2 CI graders now require 40-hex SHA pins (both skills require them; earlier rows were graded with the looser check), and their branch-protection regex accepts "Protect `main`" (a run gave that advice and was marked failed). Failing command graders now keep their output tail in `graderNotes`.
 
 Trigger cases (`npm run eval:clean`, plugin only, 3 runs each): `tickets-trigger-*` candidate 15/15, release 14/14 (one run excluded); `architecture-trigger-*` candidate 24/24, release 22/22 (two excluded).
 
