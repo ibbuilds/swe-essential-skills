@@ -10,6 +10,8 @@ Knowledge is rewritten in our own words. Nothing is copied verbatim.
 | OpenSSF Scorecard checks (Pinned-Dependencies, Token-Permissions, Branch-Protection, Dangerous-Workflow) | Apache-2.0, concepts | Action pinning, least-privilege token, `pull_request_target` caution, branch protection advice |
 | GitHub Docs: workflow syntax, `GITHUB_TOKEN` permissions, setup-node caching (concepts) | vendor docs | Workflow rules in CI.md |
 | DORA research, "Impact of Generative AI in Software Development" and State of AI-assisted Software Development (concepts) | public report, concepts | AI amplifies existing practices and foundations |
+| Lauren Tan, P-Stack [`create-verification-skill`](https://github.com/cursor/plugins/blob/eb55343ae3a4756eb49fee9367d1e870992414b4/pstack/skills/create-verification-skill/SKILL.md) at eb55343 (2026-11-30) | MIT | RUN.md: a project-local recipe found from the repo (surface, run, drive, observe, isolate), launch to a usable state, readiness, stable handles, side effects as evidence, kill what you started, prove the recipe by one real run. Not adopted: the generated feature map, the maintenance loop and per-app skill names; a `verify` name fits Claude Code instead |
+| Claude Code bundled `/run` skill (2.1.340) and the skills docs, "Run and verify your app" (read 2026-12-08) | vendor | `/run` reads project skills that launch the app; a project skill named `verify` is what the commit guidance and `/verify` look for |
 | Registry and vendor docs checked at build time: npm (`typescript`, `@biomejs/biome`, `@types/node`), `actions/checkout`, `actions/setup-node` | n/a | Current versions used in the eval reference solutions |
 
 ## Upstream check 2026-12-05

@@ -26,6 +26,7 @@ Run `git diff` over everything the task changed, tests and config included, and 
 - `.skip`, `.only`, `xit`, `xdescribe`, `@pytest.mark.skip`, `t.Skip`, `todo`, deleted test files, deleted assertions, `expect.anything()` or `toBeTruthy` replacing a value.
 - Expected values edited to match new output without a stated behavior reason. Updating a test is correct when the requirement changed (say so); it is a lowered bar when the code was wrong.
 - Suppressions and casts: `@ts-ignore`, `@ts-expect-error`, `# type: ignore`, `eslint-disable`, `noqa`, `as any`, `unsafe`.
+- Snapshots and golden files rewritten by an update flag (`-u`, `--update-snapshots`, `--test-update-snapshots`, `UPDATE_GOLDEN=1`): read every changed line; each must follow from the requested behavior change.
 - Thresholds: coverage floor, lint rule off, performance budget raised, timeout or retry count increased, `continue-on-error`, CI job removed.
 - Swallowed failures: empty `catch`, `|| true`, `2>/dev/null` on a check, a fallback returning a default or mock data where the real path failed.
 - Hooks bypassed: `--no-verify`, disabled pre-commit.

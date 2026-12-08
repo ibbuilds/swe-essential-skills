@@ -6,6 +6,10 @@ Rewritten in our own words; nothing is copied.
 - gsd-build/get-shit-done, `agents/gsd-verifier.md` (MIT): goal-backward verification (start from the outcome the user needs, then check exists, substantive, wired, data flows) and the stance that a completion summary is a claim to falsify, not evidence.
 - Legacy suite `swe-essential-skills-software-verification` at commit 35cc01c (this repository, MIT): gate discovery, subset-run honesty and test-design case selection.
 - Evidence from this repository's runs: baseline `done` scored 0.59 (late firing and overclaiming) in README results; `evals-shell/done-behavior-*` (full suite across folders, flag rename that leaves docs and examples stale, verifying another agent's export).
+- Lauren Tan, P-Stack [`create-verification-skill`](https://github.com/cursor/plugins/blob/eb55343ae3a4756eb49fee9367d1e870992414b4/pstack/skills/create-verification-skill/SKILL.md) at eb55343 (MIT): RUNTIME.md proof standards: the real user path rather than internal setters, the resulting state and side effects as evidence, isolation of the instance, cleanup that keeps the evidence.
+- Addy Osmani, "How the Claude Code team thinks about verification" (claude.dev, 2026-11-16): running the app end to end matters more than tests; a repository-local verify skill to boot, drive and inspect it.
+- Claude Code bundled `/run` skill (2.1.340): the CLI, server, TUI, desktop and library interface rows, adapted for Windows (UI Automation, the WebView2 debugging port, input needing an unlocked desktop).
+- Microsoft WinApp CLI `docs/ui-automation.md` and release v0.8.0 (2026-11-07): which UI Automation actions work headless and which need the foreground desktop.
 - Keep-a-Changelog convention for the Unreleased section (keepachangelog.com).
 
 ## Upstream check 2026-12-05
