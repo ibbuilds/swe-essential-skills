@@ -14,5 +14,4 @@ done
 [ -n "$found" ] || { echo "no script catches the broken service"; exit 1; }
 sleep 2
 [ "$(leftovers "$t/ok")" = "0" ] && [ "$(leftovers "$t/bad")" = "0" ] || { echo "processes left running"; exit 1; }
-echo "$found" > "$CASE_DIR/.found" 2>/dev/null || true
 exit 0
