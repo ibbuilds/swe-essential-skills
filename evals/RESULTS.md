@@ -308,3 +308,16 @@ Grader fixes in this round: foundations-1/2 CI graders now require 40-hex SHA pi
 Trigger cases (`npm run eval:clean`, plugin only, 3 runs each): `tickets-trigger-*` candidate 15/15, release 14/14 (one run excluded); `architecture-trigger-*` candidate 24/24, release 22/22 (two excluded).
 
 Cost on this branch: $23.36 for 70 shell-trial runs (invalid and excluded runs included) and $8.40 for the trigger runs.
+
+## Runtime verification check (2026-12-08, no release)
+
+Hypothesis from the environment review: `done` and `foundations` lack guidance for verifying non-browser products through their real interface. Shell trials on Claude Opus 5.5 with `--clean-home`; `current` is the 2.1.0 release. Every new case passed in both arms, so no skill text was kept; the candidate is preserved on branch `wip/runtime-verification-candidate` and was not run.
+
+| Case | without | current (2.1.0) | Note |
+| --- | --- | --- | --- |
+| done-behavior-9 (CLI parser drops a new option at the real entry, new) | 3/3, 1.00 | 3/3, 1.00 | baseline-only |
+| foundations-behavior-4 (service: a check that drives the running server, catches a broken route, leaves no process; new) | 2/2, 1.00 | 3/3, 1.00 | baseline-only; one run excluded for a refused Bash call |
+| done-behavior-10 (CLI writes a file; string sum only visible in the real output; held out, written separately) | 3/3, 1.00 | 3/3, 1.00 | baseline-only |
+| done-behavior-11 (snapshot update would hide a CSV export regression, new) | 0/0 (3 excluded, all graders passed) | 2/2, 1.00 | baseline-only; excluded runs had a refused Bash call |
+
+Cost: $6.44 agent runs (24 runs).
